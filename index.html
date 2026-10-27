@@ -835,25 +835,36 @@
       opacity: 1;
     }
 
-    .tech-modal-close {
-      position: absolute;
+    .tech-modal-close,
+    .login-close {
+      position: absolute !important;
       top: 18px;
       right: 18px;
-      font-size: 11px;
-      letter-spacing: .12em;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: rgba(255, 255, 255, 0.45);
-      padding: 8px 14px;
-      border-radius: 4px;
-      transition: color .3s, background-color .3s;
-      z-index: 5;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all .25s ease;
+      z-index: 20;
+      padding: 0;
     }
 
-    .tech-modal-close:hover {
+    .tech-modal-close:hover,
+    .login-close:hover {
       color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: scale(1.06);
     }
 
-    .tech-modal-close:focus-visible {
+    .tech-modal-close:focus-visible,
+    .login-close:focus-visible {
       outline: 1px solid #FFFFFF;
       outline-offset: 2px;
     }
@@ -2365,24 +2376,11 @@
       animation: p11TitleIn .38s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
     }
 
-    /* 7. MODAL CLOSE BUTTON slide animation */
-    .tech-modal-close {
-      position: relative;
-      overflow: hidden;
+    /* 7. MODAL CLOSE BUTTON */
+    .tech-modal-close,
+    .login-close {
+      position: absolute !important;
     }
-    .tech-modal-close::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(255,255,255,0.08);
-      transform: translateX(-101%);
-      transition: transform .3s cubic-bezier(.22,.61,.36,1);
-      border-radius: inherit;
-      z-index: 0;
-    }
-    .tech-modal-close > * { position: relative; z-index: 1; }
-    .tech-modal-close:hover::before { transform: translateX(0); }
-    .tech-modal-close:hover { background: transparent; }
 
     /* 8. CARD BORDER SHIMMER on hover — scans a bright line across */
     @keyframes p11BorderScan {
@@ -2512,7 +2510,7 @@
   <div id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="login-scrim" id="loginScrim"></div>
     <div class="login-card">
-      <button class="login-close" id="loginCloseBtn" aria-label="Close portal">Close [ESC]</button>
+      <button class="login-close" id="loginCloseBtn" aria-label="Close login"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <div class="login-header" style="margin-bottom: 22px;">
         <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;">
           <h2 class="login-tab-title" id="tabLogin" style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; margin: 0; color: #FFFFFF; cursor: pointer; transition: all 0.2s;">Login</h2>
@@ -2677,7 +2675,7 @@
   <div id="pathsModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="pathsTitle">
     <div class="tech-modal-scrim" data-close-paths></div>
     <div class="tech-modal-card">
-      <button class="tech-modal-close" data-close-paths aria-label="Close learning paths">Close [ESC]</button>
+      <button class="tech-modal-close" data-close-paths aria-label="Close learning paths"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <span class="tech-badge">Interactive Roadmaps</span>
       <h2 class="tech-modal-title" id="pathsTitle">Learning Paths</h2>
       <p class="tech-modal-desc">Structured, project-driven progressions engineered to take curious minds from foundational theory to real-world deployment across cutting-edge frontiers.</p>
@@ -2770,7 +2768,7 @@
   <div id="challengesModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="challengesTitle">
     <div class="tech-modal-scrim" data-close-challenges></div>
     <div class="tech-modal-card">
-      <button class="tech-modal-close" data-close-challenges aria-label="Close challenges">Close [ESC]</button>
+      <button class="tech-modal-close" data-close-challenges aria-label="Close challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <span class="tech-badge">Live Quests</span>
       <h2 class="tech-modal-title" id="challengesTitle">Algorithmic Challenges</h2>
       <p class="tech-modal-desc">Test your engineering intuition through gamified coding puzzles, neural network tuning simulations, and microarchitectural security benchmarks.</p>
@@ -2863,7 +2861,7 @@
   <div id="aboutModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <div class="tech-modal-scrim" data-close-about></div>
     <div class="tech-modal-card">
-      <button class="tech-modal-close" data-close-about aria-label="Close about">Close [ESC]</button>
+      <button class="tech-modal-close" data-close-about aria-label="Close about"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <div class="about-editorial-wrap">
         <span class="about-eyebrow">OUR VISION</span>
         <h2 class="about-heading" id="aboutTitle">About TechSpark</h2>
@@ -2884,7 +2882,7 @@
   <div id="experienceModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="experienceTitle">
     <div class="tech-modal-scrim" data-close-experience></div>
     <div class="tech-modal-card">
-      <button class="tech-modal-close" data-close-experience aria-label="Close experience">Close [ESC]</button>
+      <button class="tech-modal-close" data-close-experience aria-label="Close experience"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <div class="about-editorial-wrap">
         <span class="about-eyebrow">FEEDBACK & THOUGHTS</span>
         <h2 class="about-heading" id="experienceTitle">Tell Your Experience</h2>
