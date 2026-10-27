@@ -1,0 +1,16 @@
+{
+  "name": "techsparkpro",
+  "version": "1.0.0",
+  "description": "TechSpark - Immersive, gamified educational platform with persistent Firebase accounts",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run-all-tests.js"
+  },
+  "dependencies": {
+    "firebase": "^10.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

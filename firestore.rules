@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp;
+    }
+
+    // 1. User Profile: users/{userId}
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      
+      // Allow user creation on registration with valid defaults
+      allow create: if isOwner(userId)
+                    && request.resource.data.uid == userId
+                    && request.resource.data.email is string
+                    && request.resource.data.displayName is string;
+
+      // Allow profile updates to permitted personal fields only
+      allow update: if isOwner(userId)
+                    && request.resource.data.uid == userId
+                    // Prevent modifying core account identity
+                    && request.resource.data.email == resource.data.email;
+
+      allow delete: if false; // Student accounts cannot be deleted directly from client
+
+      // 2. Learning Progress Summary: users/{userId}/progress/summary
+      match /progress/summary {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+                      && request.resource.data.totalXP is number
+                      && request.resource.data.currentLevel is number;
+        allow update: if isOwner(userId)
+                      && request.resource.data.totalXP >= resource.data.totalXP; // XP can never decrease
+      }
+
+      // 3. Learning Roadmaps: users/{userId}/roadmaps/{roadmapId}
+      match /roadmaps/{roadmapId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId);
+        allow delete: if false;
+
+        // Subcollection: modules/{moduleId}
+        match /modules/{moduleId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId);
+          allow delete: if false;
+        }
+      }
+
+      // 4. Educational Games: users/{userId}/games/{gameId}
+      match /games/{gameId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId);
+        allow delete: if false;
+      }
+
+      // 5. Achievements: users/{userId}/achievements/{achievementId}
+      match /achievements/{achievementId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+                      && request.resource.data.achievementId == achievementId;
+        allow update: if isOwner(userId);
+        allow delete: if false;
+      }
+
+      // 6. Idempotent Activity & Reward Events: users/{userId}/activity/{activityId}
+      match /activity/{activityId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+                      && !exists(/databases/$(database)/documents/users/$(userId)/activity/$(activityId)); // Strictly idempotent - cannot overwrite
+        allow update, delete: if false; // Activity history is immutable
+      }
+    }
+
+    // 7. Public Read-Only Aggregates (e.g. public leaderboard snapshot)
+    match /public_leaderboard/{entry} {
+      allow read: if true;
+      allow write: if false; // Only server or trusted transactions can write
+    }
+  }
+}

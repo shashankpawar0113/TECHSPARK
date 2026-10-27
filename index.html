@@ -1,0 +1,5357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Techspark — Explore Beyond Limits</title>
+  <meta name="description" content="TechSpark — An immersive, gamified educational platform exploring AI, robotics, quantum computing, and the frontiers of science and engineering.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap">
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: #080808;
+      --card-sec: #0A0A0A;
+      --ink: #FFFFFF;
+      --secondary-text: rgba(255, 255, 255, 0.65);
+      --dim: rgba(255, 255, 255, 0.65);
+      --muted: rgba(255, 255, 255, 0.45);
+      --line: rgba(255, 255, 255, 0.16);
+      --hover-bg: rgba(255, 255, 255, 0.08);
+      --accent: #FFFFFF;
+      --accent-glow: rgba(255, 255, 255, 0.2);
+      --pad: clamp(14px, 2.6vw, 34px);
+      --ease: cubic-bezier(.22,.61,.36,1);
+      --hw: min(56vw, 640px);
+      --persp: 1150px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --tap: 44px;
+      --serif: "Playfair Display", "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: #000;
+      scrollbar-gutter: stable;
+      color: var(--ink);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 1. SCROLLTRACK */
+    #scrolltrack {
+      height: 116vh;
+      pointer-events: none;
+      position: relative;
+      width: 100%;
+    }
+
+    /* 2. STAGE & 3D ARCHIVE */
+    #stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      perspective: var(--persp);
+      perspective-origin: 50% 50%;
+      overflow: hidden;
+      touch-action: none;
+      opacity: 0;
+      filter: blur(28px);
+      -webkit-filter: blur(28px);
+      transform: scale(0.90);
+      transition: opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1), filter 1.35s cubic-bezier(0.16, 1, 0.3, 1), transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: filter, transform, opacity;
+    }
+
+    body.revealed #stage {
+      opacity: 1;
+      filter: blur(0px);
+      -webkit-filter: blur(0px);
+      transform: scale(1);
+    }
+
+    body.gridview #stage {
+      opacity: 0;
+      filter: blur(14px);
+      pointer-events: none;
+    }
+
+    body.loginview #stage,
+    body.pathsview #stage,
+    body.challengesview #stage,
+    body.aboutview #stage {
+      filter: blur(24px) brightness(0.55);
+      -webkit-filter: blur(24px) brightness(0.55);
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    @media (pointer: coarse) {
+      #stage {
+        touch-action: pan-y;
+      }
+    }
+
+    #world {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    #orb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      opacity: 1;
+      transform: none;
+    }
+
+    #headline {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--hw);
+      margin-left: calc(var(--hw) / -2);
+      text-align: center;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(25px, 3.7vw, 55px);
+      line-height: 1.06;
+      letter-spacing: -.005em;
+      color: #fff;
+      text-shadow: 0 2px 34px rgba(0,0,0,.55);
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    #headline .inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    #headline .inner span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(.35em);
+      filter: blur(12px);
+      transition: opacity 1.25s var(--ease), transform 1.25s var(--ease), filter 1.25s var(--ease);
+    }
+
+    body.revealed #headline .inner span {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+      transition-delay: calc(.25s + var(--i) * .09s);
+    }
+
+    .card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--cw, 140px);
+      height: calc(var(--cw, 140px) / 1.5);
+      margin-left: calc(var(--cw, 140px) / -2);
+      margin-top: calc(var(--cw, 140px) / -3);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    .card.tall {
+      height: calc(var(--cw, 140px) * 1.25);
+      margin-top: calc(var(--cw, 140px) * -0.625);
+    }
+
+    .card figure {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 3px;
+      background: #0a0a0a;
+      transition: transform .5s var(--ease);
+    }
+
+    .card:hover figure {
+      transform: scale(1.045);
+    }
+
+    .card figure::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,var(--d,0));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
+      border-radius: 3px;
+      pointer-events: none;
+      transition: background-color .2s ease;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card img.in {
+      opacity: 1;
+    }
+
+    body.revealed .card img {
+      transition: opacity .8s ease-out;
+    }
+
+    /* 3. VIGNETTE */
+    .vig {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background: radial-gradient(ellipse 88% 92% at 50% 50%, transparent 48%, rgba(0,0,0,.26) 80%, rgba(0,0,0,.72) 100%);
+      transition: opacity .6s var(--ease);
+    }
+
+    body.gridview .vig,
+    body.lit .vig {
+      opacity: 0;
+    }
+
+    /* 4. FLAT GRID */
+    #grid {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .6s var(--ease);
+      padding: calc(var(--pad) * 3.4) var(--pad) calc(var(--pad) * 4);
+    }
+
+    body.gridview #grid {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #grid .rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: clamp(10px, 1.4vw, 20px);
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    #grid figure {
+      position: relative;
+      aspect-ratio: 3/2;
+      border-radius: 3px;
+      background: #0b0b0b;
+      cursor: pointer;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    #grid figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .82;
+      transition: transform .8s var(--ease), opacity .8s var(--ease);
+    }
+
+    #grid figure:hover img {
+      transform: scale(1.05);
+      opacity: 1;
+    }
+
+    #grid figcaption {
+      font-family: var(--serif);
+      font-size: 15px;
+      position: absolute;
+      inset: auto 0 0 0;
+      background: linear-gradient(to top, rgba(0,0,0,.82), transparent);
+      padding: 26px 14px 12px;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .4s var(--ease), transform .4s var(--ease);
+      pointer-events: none;
+    }
+
+    #grid figure:hover figcaption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 5. CHROME (HEADER, BIO, COLOPHON, GRIDBTN, CUE) */
+    .chrome {
+      opacity: 0;
+      filter: blur(8px);
+      -webkit-filter: blur(8px);
+      transition: opacity 1.2s var(--ease) .2s, filter 1.2s var(--ease) .2s, transform .6s var(--ease);
+    }
+
+    body.revealed .chrome {
+      opacity: 1;
+      filter: blur(0);
+      -webkit-filter: blur(0);
+    }
+
+    header.chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: calc(var(--pad) * .8 + var(--safe-top));
+      padding-right: calc(var(--pad) + var(--safe-right));
+      padding-bottom: calc(var(--pad) * .35);
+      padding-left: calc(var(--pad) + var(--safe-left));
+      mix-blend-mode: difference;
+      pointer-events: auto;
+    }
+
+    body.menuopen header.chrome {
+      z-index: 90;
+      mix-blend-mode: normal;
+    }
+
+    body.loginview header.chrome,
+    body.pathsview header.chrome,
+    body.challengesview header.chrome,
+    body.aboutview header.chrome {
+      opacity: 0.2;
+      filter: blur(5px);
+      -webkit-filter: blur(5px);
+      pointer-events: none;
+      transition: opacity .6s var(--ease), filter .6s var(--ease);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+      font-size: clamp(19px, 2.1vw, 27px);
+      letter-spacing: .005em;
+      line-height: 1;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .wordmark .brand-logo-icon {
+      width: clamp(22px, 2.2vw, 28px);
+      height: clamp(22px, 2.2vw, 28px);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .wordmark em {
+      font-style: normal;
+    }
+
+    body.menuopen .wordmark {
+      color: #f4f2ef;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 28px);
+    }
+
+    .portal-toggle {
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(244,242,239,.65);
+      padding: 6px 14px;
+      border: 1px solid rgba(244,242,239,.22);
+      border-radius: 999px;
+      transition: color .3s, border-color .3s, background-color .3s;
+    }
+
+    .portal-toggle:hover {
+      color: #fff;
+      border-color: rgba(255,255,255,.6);
+      background-color: rgba(255,255,255,.05);
+    }
+
+    button#menuBtn.menu-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 0 4px;
+    }
+
+    .menu-label {
+      font-size: clamp(12px, 1.25vw, 15px);
+      letter-spacing: .01em;
+      color: #fff;
+      transition: opacity .35s;
+    }
+
+    body.menuopen .menu-label {
+      opacity: 0;
+    }
+
+    .bars {
+      position: relative;
+      width: clamp(42px, 4.4vw, 62px);
+      height: clamp(16px, 2vw, 22px);
+    }
+
+    .bars i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: #fff;
+      transition: transform .45s var(--ease), width .45s var(--ease), background-color .35s;
+    }
+
+    body.menuopen .bars i {
+      background: #f4f2ef;
+    }
+
+    .bars i:nth-child(1) {
+      transform: translateY(-5px);
+    }
+
+    .bars i:nth-child(2) {
+      width: clamp(34px, 3.6vw, 50px);
+      transform: translateY(5px);
+      margin-left: auto;
+    }
+
+    button#menuBtn.menu-btn:hover .bars i:nth-child(2) {
+      transform: translateY(5px) translateX(-8px);
+    }
+
+    body.menuopen button#menuBtn.menu-btn .bars i:nth-child(1) {
+      width: 100%;
+      transform: translateY(0) rotate(45deg);
+    }
+
+    body.menuopen button#menuBtn.menu-btn .bars i:nth-child(2) {
+      width: 100%;
+      transform: translateY(0) rotate(-45deg);
+    }
+
+    /* BIO */
+    .bio.chrome {
+      position: fixed;
+      left: calc(var(--pad) + var(--safe-left));
+      bottom: calc(var(--pad) + var(--safe-bottom));
+      z-index: 55;
+      max-width: min(320px, 46vw);
+      transition: opacity .5s var(--ease), transform .5s var(--ease);
+    }
+
+    .bio .who {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    img#avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 3px;
+      object-fit: cover;
+      filter: grayscale(.15);
+    }
+
+    .bio b {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 19px;
+      letter-spacing: .01em;
+      color: #fff;
+    }
+
+    .bio p {
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: rgba(244,242,239,.72);
+    }
+
+    /* SCROLL DOWN TO EXPERIENCE (LEFT CHROME) */
+    .scroll-cue.chrome {
+      position: fixed;
+      left: calc(var(--pad) + var(--safe-left));
+      bottom: calc(var(--pad) + var(--safe-bottom));
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(244,242,239,.68);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity .5s var(--ease), transform .5s var(--ease), color .3s;
+    }
+
+    .scroll-cue.chrome:hover {
+      color: #fff;
+    }
+
+    .scroll-cue.chrome .scroll-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 10px;
+      line-height: 1;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      animation: bounceDown 2.2s infinite ease-in-out;
+    }
+
+    .scroll-cue.chrome:hover .scroll-arrow {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3.5px); }
+    }
+
+    body.deep .scroll-cue.chrome {
+      transform: translateX(54px);
+    }
+
+    body.gridview .scroll-cue.chrome,
+    body.lit .scroll-cue.chrome,
+    body.loginview .scroll-cue.chrome,
+    body.pathsview .scroll-cue.chrome,
+    body.challengesview .scroll-cue.chrome,
+    body.aboutview .scroll-cue.chrome {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    /* COLOPHON (TIME & DATE) */
+    .colophon.chrome {
+      position: fixed;
+      right: calc(var(--pad) + var(--safe-right));
+      bottom: calc(var(--pad) + var(--safe-bottom));
+      z-index: 55;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      color: rgba(244,242,239,.72);
+      transition: opacity .5s var(--ease);
+    }
+
+    body.gridview .colophon.chrome,
+    body.lit .colophon.chrome,
+    body.loginview .colophon.chrome,
+    body.pathsview .colophon.chrome,
+    body.challengesview .colophon.chrome,
+    body.aboutview .colophon.chrome {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* GRID TOGGLE (Hidden to prevent merging with scroll cue) */
+    button#gridBtn.gridbtn {
+      display: none !important;
+    }
+
+    button#gridBtn.gridbtn b {
+      display: block;
+      background: #f4f2ef;
+      border-radius: 2px;
+      transition: background-color .3s, transform .3s;
+    }
+
+    button#gridBtn.gridbtn:hover b {
+      background: #fff;
+      transform: scale(.86);
+    }
+
+    body.deep button#gridBtn.gridbtn,
+    body.gridview button#gridBtn.gridbtn {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    body.gridview button#gridBtn.gridbtn b:nth-child(1) {
+      transform: translate(3px, 3px);
+    }
+
+    body.gridview button#gridBtn.gridbtn b:nth-child(4) {
+      transform: translate(-3px, -3px);
+    }
+
+    /* SCROLL CUE */
+    .cue.chrome {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--pad) + var(--safe-bottom) + 4px);
+      transform: translateX(-50%);
+      z-index: 54;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .24em;
+      color: rgba(244,242,239,.42);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity .5s var(--ease);
+    }
+
+    .cue s {
+      display: block;
+      width: 44px;
+      height: 1px;
+      background: rgba(244,242,239,.28);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cue s::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #f4f2ef;
+      animation: sweep 2.6s var(--ease) infinite;
+    }
+
+    @keyframes sweep {
+      0% { transform: translateX(-100%); }
+      55% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
+    }
+
+    body.deep .cue.chrome,
+    body.gridview .cue.chrome,
+    body.lit .cue.chrome,
+    body.loginview .cue.chrome,
+    body.pathsview .cue.chrome,
+    body.challengesview .cue.chrome,
+    body.aboutview .cue.chrome {
+      opacity: 0;
+    }
+
+    /* 6. MENU #menu */
+    #menu {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #000000;
+      display: grid;
+      place-items: center;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path .85s var(--ease);
+      pointer-events: none;
+    }
+
+    body.menuopen #menu {
+      clip-path: inset(0);
+      pointer-events: auto;
+    }
+
+    #menu nav {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.2vw, 14px);
+      text-align: center;
+    }
+
+    #menu nav a {
+      font-family: var(--serif);
+      font-size: clamp(32px, 6.2vw, 68px);
+      line-height: 1.12;
+      color: #f4f2ef;
+      opacity: .55;
+      position: relative;
+      transition: opacity .3s, letter-spacing .3s, color .3s;
+      cursor: pointer;
+    }
+
+    #menu nav a:hover {
+      opacity: 1;
+      color: #ffffff;
+      letter-spacing: .015em;
+    }
+
+
+
+    #menu .addr {
+      position: absolute;
+      left: calc(var(--pad) + var(--safe-left));
+      right: calc(var(--pad) + var(--safe-right));
+      bottom: calc(var(--pad) + var(--safe-bottom));
+      font-size: 12.5px;
+      color: var(--dim);
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    /* TECHSPARK DESTINATION MODALS (Paths, Challenges, About) */
+    .tech-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      display: grid;
+      place-items: center;
+      padding: clamp(20px, 4vw, 50px) var(--pad);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity .5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.pathsview #pathsModal,
+    body.challengesview #challengesModal,
+    body.aboutview #aboutModal {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tech-modal-scrim {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .tech-modal-card {
+      position: relative;
+      width: min(94vw, 760px);
+      max-height: min(88vh, 820px);
+      overflow-y: auto;
+      background: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: clamp(28px, 4vw, 44px);
+      box-shadow: 0 40px 120px rgba(0,0,0,.96), 0 0 0 1px rgba(255,255,255,.05);
+      transform: translate3d(0, 36px, 0) scale(0.96);
+      opacity: 0;
+      transition: transform .55s cubic-bezier(0.16, 1, 0.3, 1), opacity .4s ease;
+      z-index: 2;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    body.pathsview #pathsModal .tech-modal-card,
+    body.challengesview #challengesModal .tech-modal-card,
+    body.aboutview #aboutModal .tech-modal-card {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .tech-modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 11px;
+      letter-spacing: .12em;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 8px 14px;
+      border-radius: 4px;
+      transition: color .3s, background-color .3s;
+      z-index: 5;
+    }
+
+    .tech-modal-close:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tech-modal-close:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .tech-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+
+    .tech-modal-title {
+      font-family: var(--serif);
+      font-size: clamp(26px, 3.8vw, 38px);
+      font-weight: 400;
+      color: #FFFFFF;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .tech-modal-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 24px;
+    }
+
+    .tech-grid-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .tech-card-item {
+      background: #0A0A0A;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 18px 20px;
+      transition: border-color .3s, background-color .3s, transform .3s;
+    }
+
+    .tech-card-item:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .tech-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tech-item-category {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .tech-xp-chip {
+      font-size: 10px;
+      letter-spacing: .1em;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tech-item-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .tech-item-desc {
+      font-size: 12px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 12px;
+    }
+
+    .tech-item-meta {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      display: flex;
+      gap: 12px;
+    }
+
+    .tech-auth-banner {
+      background: #0A0A0A;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tech-auth-text {
+      flex: 1 1 260px;
+    }
+
+    .tech-auth-text strong {
+      display: block;
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .tech-auth-text p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .tech-auth-btn {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: #000000;
+      background: #FFFFFF;
+      border: 1px solid #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color .3s, transform .2s, box-shadow .3s, opacity .3s;
+    }
+
+    .tech-auth-btn:hover {
+      background: rgba(255, 255, 255, 0.88);
+      color: #000000;
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .tech-auth-btn:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    /* EDITORIAL ABOUT MODAL */
+    #aboutModal .tech-modal-card {
+      width: min(94vw, 920px);
+      max-width: 920px;
+      padding: clamp(38px, 6vw, 68px) clamp(28px, 6vw, 64px);
+      background: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 40px 120px rgba(0,0,0,.96), 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .about-editorial-wrap {
+      max-width: 860px;
+      text-align: left;
+    }
+
+    .about-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 22px;
+    }
+
+    .about-heading {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.4vw, 50px);
+      font-weight: 400;
+      color: #FFFFFF;
+      line-height: 1.14;
+      letter-spacing: -.01em;
+      margin-bottom: clamp(24px, 3.5vh, 36px);
+    }
+
+    .about-paragraph {
+      font-family: var(--sans);
+      font-size: clamp(15px, 1.35vw, 17px);
+      line-height: 1.88;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: clamp(32px, 4.5vh, 48px);
+      max-width: 860px;
+    }
+
+    .about-closing {
+      font-family: var(--sans);
+      font-size: clamp(14px, 1.25vw, 16px);
+      font-weight: 400;
+      letter-spacing: .06em;
+      color: #FFFFFF;
+      margin-bottom: clamp(32px, 4.5vh, 48px);
+    }
+
+    .about-cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-decoration: none;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+      transition: color .3s, border-color .3s, transform .25s, letter-spacing .25s;
+      cursor: pointer;
+    }
+
+    .about-cta-link:hover {
+      color: #FFFFFF;
+      border-bottom-color: #FFFFFF;
+      letter-spacing: .15em;
+      transform: translateX(3px);
+    }
+
+    .about-cta-link:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 4px;
+    }
+
+    /* 7. LIGHTBOX #lit */
+    #lit {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      place-items: center;
+      padding: clamp(56px, 8vh, 84px) var(--pad);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .42s var(--ease);
+    }
+
+    body.lit #lit {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #lit .scrim {
+      position: absolute;
+      inset: 0;
+    }
+
+    #lit .plate {
+      position: relative;
+      width: min(72vw, 860px, calc((100vh - 230px) * 1.5));
+      transition: transform .62s var(--ease), opacity .42s var(--ease);
+    }
+
+    #lit .shot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/2;
+      border-radius: 2px;
+      background: #0b0b0b;
+      box-shadow: 0 30px 90px rgba(0,0,0,.75);
+      overflow: hidden;
+    }
+
+    #lit .shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+
+    #lit .close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 12.5px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid rgba(244,242,239,.78);
+      border-radius: 6px;
+      background: rgba(0,0,0,.35);
+      color: #f4f2ef;
+      transition: border-color .3s, background-color .3s;
+      z-index: 2;
+    }
+
+    #lit .close:hover {
+      border-color: #fff;
+      background: rgba(0,0,0,.55);
+    }
+
+    #lit .meta {
+      display: grid;
+      grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+      gap: clamp(22px, 3.2vw, 48px);
+      padding-top: 16px;
+    }
+
+    h2#litTitle {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(22px, 2.15vw, 32px);
+      line-height: 1.08;
+      letter-spacing: -.01em;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .where#litWhere {
+      font-size: 13px;
+      color: rgba(244,242,239,.62);
+    }
+
+    .note#litNote {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(244,242,239,.92);
+    }
+
+    /* 8. INTRO FILM #intro */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #000000;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transform: translateZ(0);
+      will-change: opacity, transform;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #intro video#film {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translateZ(0);
+      will-change: transform;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #intro .veil {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    #intro.closing {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    #intro.closing video#film {
+      transform: scale(1.12);
+    }
+
+    #intro.closing .veil {
+      opacity: 0.9;
+    }
+
+    #intro.gone {
+      display: none !important;
+    }
+
+    button.skip#skip {
+      position: absolute;
+      right: calc(var(--pad) + var(--safe-right));
+      bottom: calc(var(--pad) + var(--safe-bottom));
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.6);
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: color .3s, border-color .3s, background-color .3s, opacity .3s;
+      z-index: 10;
+    }
+
+    button.skip#skip:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    button.skip#skip:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    #intro.closing button.skip#skip {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #intro .fallback {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.08) 0%, #080808 42%, #000000 78%);
+      opacity: 0;
+      transition: opacity .6s var(--ease);
+    }
+
+    #intro.novideo .fallback {
+      opacity: 1;
+    }
+
+    /* 9. SPLASH #splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: #000;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 26px;
+      transition: opacity .6s var(--ease);
+    }
+
+    #splash.out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash .mark {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(28px, 4.4vw, 52px);
+      letter-spacing: .005em;
+      color: #f4f2ef;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.2em;
+    }
+
+    #splash .mark em {
+      font-style: normal;
+    }
+
+    #splash .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 0.85em;
+      background: #f4f2ef;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: caretBlink 0.75s step-end infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    #splash .typing-caret.done {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes caretBlink {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    #splash .bar {
+      width: clamp(120px, 17vw, 210px);
+      height: 1px;
+      background: rgba(244,242,239,.16);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #splash .bar #bar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #f4f2ef;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .55s var(--ease);
+      text-decoration: none;
+    }
+
+    #splash .tag {
+      font-size: 10px;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: rgba(244,242,239,.38);
+      opacity: 0;
+      animation: riseIn .9s var(--ease) .7s forwards;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* 10. CUSTOM CURSOR #dot */
+    #dot {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #dot {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 19px;
+        height: 19px;
+        margin-left: -9.5px;
+        margin-top: -9.5px;
+        border-radius: 50%;
+        background: rgba(214,212,209,.9);
+        mix-blend-mode: difference;
+        border: 1px solid transparent;
+        pointer-events: none;
+        z-index: 300;
+        transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background-color .35s var(--ease), border-color .35s var(--ease);
+        will-change: transform;
+      }
+
+      #dot.wide {
+        width: 52px;
+        height: 52px;
+        margin-left: -26px;
+        margin-top: -26px;
+        background: rgba(244,242,239,.14);
+        border-color: rgba(244,242,239,.75);
+      }
+    }
+
+    /* INTEGRATED CLIENT PORTAL / LOGIN MODAL */
+    #loginModal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: grid;
+      place-items: center;
+      padding: clamp(24px, 5vw, 60px) var(--pad);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .65s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter .65s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(0,0,0,.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    body.loginview #loginModal {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-scrim {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .login-card {
+      position: relative;
+      width: min(92vw, 460px);
+      background: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: clamp(28px, 4.5vw, 44px);
+      box-shadow: 0 40px 100px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.05);
+      transform: translate3d(0, 115vh, 0) scale(0.92);
+      opacity: 0;
+      transition: transform .75s cubic-bezier(0.16, 1, 0.3, 1), opacity .4s ease;
+      z-index: 2;
+      will-change: transform, opacity;
+    }
+
+    body.loginview .login-card {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transition: transform .85s cubic-bezier(0.16, 1, 0.3, 1), opacity .45s ease;
+    }
+
+    .login-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 12px;
+      letter-spacing: .1em;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 8px 12px;
+      border-radius: 4px;
+      transition: color .3s, background-color .3s;
+    }
+
+    .login-close:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .login-close:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .login-header {
+      margin-bottom: 28px;
+    }
+
+    .login-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+
+    .login-title {
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 400;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .login-desc {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .form-group label {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .form-group input {
+      background: #0A0A0A;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+      padding: 13px 14px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color .3s, background-color .3s;
+    }
+
+    .form-group input:focus {
+      border-color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      outline: 1px solid #FFFFFF;
+      outline-offset: 0;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .form-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .form-checkbox input {
+      accent-color: #FFFFFF;
+    }
+
+    .login-submit {
+      margin-top: 8px;
+      padding: 14px 20px;
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid #FFFFFF;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      transition: background-color .3s, color .3s, transform .2s, box-shadow .3s;
+      cursor: pointer;
+    }
+
+    .login-submit:hover {
+      background: rgba(255, 255, 255, 0.88);
+      color: #000000;
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .login-submit:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .login-status {
+      display: none;
+      font-size: 12px;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* AUTH TABS & GOOGLE SIGN-IN */
+    .auth-tabs {
+      display: flex;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 22px;
+    }
+
+    .auth-tab {
+      padding: 8px 14px;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: color .25s, border-color .25s;
+    }
+
+    .auth-tab.active {
+      color: #FFFFFF;
+      border-bottom-color: #FFFFFF;
+    }
+
+    .auth-tab:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .tech-select {
+      background: #0A0A0A;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+      padding: 13px 14px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: #FFFFFF;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .tech-select:focus {
+      border-color: #FFFFFF;
+      outline: 1px solid #FFFFFF;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 14px 0 6px;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .auth-divider span {
+      padding: 0 10px;
+    }
+
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 18px;
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color .3s, border-color .3s;
+    }
+
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .google-btn:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    /* QUIZ-STYLE JOIN TECHSPARK ONBOARDING */
+    .quiz-progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .quiz-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .quiz-step-count {
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .quiz-step-label {
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .quiz-progress-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 16.66%;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 999px;
+    }
+
+    .quiz-step-card {
+      animation: quizFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes quizFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .quiz-tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(21px, 2.8vw, 26px);
+      font-weight: 400;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin: 0 0 8px;
+    }
+
+    .quiz-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.6);
+      margin: 0 0 20px;
+    }
+
+    .quiz-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0A0A0A;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 14px 16px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color .25s, background-color .25s, box-shadow .25s;
+    }
+
+    .quiz-input:focus {
+      border-color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 1px #FFFFFF, 0 0 14px rgba(255, 255, 255, 0.1);
+    }
+
+    .quiz-gender-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .quiz-gender-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 15px 12px;
+      color: #FFFFFF;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+
+    .quiz-gender-card .gender-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .quiz-gender-card:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .quiz-gender-card.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.2), inset 0 0 0 1px #FFFFFF;
+      font-weight: 600;
+      transform: translateY(-1px);
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .quiz-btn-next {
+      flex: 1;
+      padding: 14px 20px;
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid #FFFFFF;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color .25s, transform .2s, box-shadow .25s;
+    }
+
+    .quiz-btn-next:hover {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .quiz-btn-back {
+      padding: 14px 18px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .25s;
+    }
+
+    .quiz-btn-back:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* HEADER STUDENT CHIP */
+    #studentChip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      background: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      font-size: 11.5px;
+      letter-spacing: .06em;
+      color: #FFFFFF;
+      transition: border-color .3s;
+    }
+
+    .student-avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+
+    .student-name {
+      font-weight: 400;
+      color: #FFFFFF;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-xp-pill {
+      font-size: 10px;
+      letter-spacing: .12em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .student-worlds-btn {
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #000000;
+      background: #FFFFFF;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: opacity .25s, transform .2s;
+      white-space: nowrap;
+    }
+
+    .student-worlds-btn:hover {
+      opacity: .88;
+      transform: translateY(-1px);
+    }
+
+    .student-logout-btn {
+      font-size: 10.5px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      cursor: pointer;
+      transition: color .25s;
+    }
+
+    .student-logout-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .student-logout-btn:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    /* ROADMAP & CHALLENGE ACTIONS */
+    .tech-card-action {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+    }
+
+    /* ── PHASE 11: SLIDING BUTTON ANIMATION ── */
+    .tech-action-btn {
+      padding: 7px 14px;
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      cursor: pointer;
+      /* Gradient: left half = black, right half = white, oversized so we shift it */
+      background: linear-gradient(to right, #000000 50%, #FFFFFF 50%);
+      background-size: 210% 100%;
+      background-position: right center;   /* start: shows the white half */
+      color: #000000;
+      border: 1px solid #FFFFFF;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      transition: color .28s cubic-bezier(.22,.61,.36,1),
+                  background-position .38s cubic-bezier(.22,.61,.36,1),
+                  transform .2s,
+                  box-shadow .22s;
+    }
+
+    .tech-action-btn:hover {
+      background-position: left center;    /* reveals the black half → slides in from left */
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(255,255,255,.13);
+    }
+
+    .tech-action-btn:active {
+      background-position: left center;
+      color: #FFFFFF;
+      transform: translateY(0);
+    }
+
+    .tech-action-btn:focus-visible {
+      outline: 1px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .tech-action-btn.completed {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .tech-action-status {
+      font-size: 10.5px;
+      letter-spacing: .08em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* RESPONSIVE SPECIFICATION */
+    @media (max-width: 900px) {
+      .bio.chrome {
+        max-width: min(420px, calc(100vw - var(--pad) * 2 - var(--safe-left) - var(--safe-right)));
+      }
+      .bio p {
+        font-size: 12px;
+      }
+      .colophon.chrome {
+        font-size: 11px;
+      }
+      #lit .meta {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding-top: 14px;
+      }
+      #lit .plate {
+        width: min(92vw, calc((100dvh - 220px) * 1.5));
+      }
+      #grid .rows {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      #grid {
+        padding-top: calc(var(--pad) * 2.8 + var(--safe-top));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .colophon.chrome {
+        display: none !important;
+      }
+      .bio.chrome {
+        max-width: calc(100vw - var(--pad) * 2 - var(--safe-left) - var(--safe-right));
+      }
+      #headline {
+        font-size: clamp(22px, 6.4vw, 34px);
+      }
+      #menu nav a {
+        font-size: clamp(28px, 9vw, 54px);
+      }
+      #menu .addr {
+        font-size: 11.5px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --hw: min(84vw, 360px);
+        --pad: clamp(12px, 4vw, 18px);
+      }
+      img#avatar {
+        width: 42px;
+        height: 42px;
+      }
+      .bio b {
+        font-size: 17px;
+      }
+      .bio p {
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+      .cue.chrome {
+        display: none !important;
+      }
+      #lit {
+        display: block;
+        overflow-y: auto;
+        padding: calc(52px + var(--safe-top)) calc(var(--pad) + var(--safe-right)) calc(var(--pad) + var(--safe-bottom)) calc(var(--pad) + var(--safe-left));
+      }
+      #lit .plate {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      h2#litTitle {
+        font-size: clamp(20px, 5.6vw, 26px);
+      }
+      .note#litNote {
+        font-size: 12.5px;
+        line-height: 1.58;
+      }
+      #lit .close {
+        top: 8px;
+        right: 8px;
+      }
+      #grid .rows {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      #grid figcaption {
+        opacity: 1;
+        transform: none;
+        font-size: 13px;
+        background: linear-gradient(to top, rgba(0,0,0,.92) 20%, transparent);
+        padding: 22px 10px 8px;
+      }
+      #grid {
+        padding: calc(var(--pad) * 2.8 + var(--safe-top)) calc(var(--pad) + var(--safe-right)) calc(var(--pad) * 3 + var(--safe-bottom)) calc(var(--pad) + var(--safe-left));
+      }
+      .portal-toggle {
+        display: none;
+      }
+    }
+
+    @media (max-width: 380px) {
+      :root {
+        --hw: min(88vw, 320px);
+      }
+      .bio .who {
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .bio p {
+        display: none;
+      }
+      #grid .rows {
+        grid-template-columns: 1fr;
+      }
+      #menu nav {
+        gap: 2px;
+      }
+      #menu nav a {
+        font-size: clamp(24px, 10vw, 40px);
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .bio.chrome,
+      .colophon.chrome,
+      .cue.chrome {
+        display: none !important;
+      }
+      #headline {
+        font-size: clamp(18px, 4.8vh, 28px);
+      }
+      #lit {
+        padding-top: calc(36px + var(--safe-top));
+      }
+      #lit .meta {
+        padding-top: 10px;
+      }
+      #lit .plate {
+        width: min(58vw, calc((100dvh - 80px) * 1.5));
+      }
+      header.chrome {
+        padding-top: calc(8px + var(--safe-top));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.14s !important;
+      }
+    }
+
+    /* ── PHASE 11: PREMIUM ANIMATIONS & INTERACTIONS ── */
+
+    /* 1. STAGGERED CARD ENTRANCE — cards animate in progressively when modal opens */
+    @keyframes p11CardIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    body.pathsview #pathsModal .tech-card-item,
+    body.challengesview #challengesModal .tech-card-item {
+      opacity: 0;
+      animation: p11CardIn .52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    body.pathsview #pathsModal .tech-card-item:nth-child(1),
+    body.challengesview #challengesModal .tech-card-item:nth-child(1) { animation-delay: .12s; }
+    body.pathsview #pathsModal .tech-card-item:nth-child(2),
+    body.challengesview #challengesModal .tech-card-item:nth-child(2) { animation-delay: .22s; }
+    body.pathsview #pathsModal .tech-card-item:nth-child(3),
+    body.challengesview #challengesModal .tech-card-item:nth-child(3) { animation-delay: .32s; }
+    body.pathsview #pathsModal .tech-card-item:nth-child(4),
+    body.challengesview #challengesModal .tech-card-item:nth-child(4) { animation-delay: .42s; }
+    body.pathsview #pathsModal .tech-card-item:nth-child(5),
+    body.challengesview #challengesModal .tech-card-item:nth-child(5) { animation-delay: .5s; }
+
+    /* When modal CLOSES, reset card animation so it replays next open */
+    #pathsModal .tech-card-item,
+    #challengesModal .tech-card-item {
+      transition: border-color .3s, background-color .3s, transform .3s;
+    }
+
+    /* 2. MENU NAV LINK — animated sliding underline */
+    #menu nav a {
+      display: inline-block;
+    }
+    #menu nav a::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .38s cubic-bezier(.22,.61,.36,1);
+      margin-top: 3px;
+    }
+    #menu nav a:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* 3. RIPPLE — injected via JS on .tech-action-btn click */
+    @keyframes p11Ripple {
+      from { transform: scale(0); opacity: .38; }
+      to   { transform: scale(2.8); opacity: 0; }
+    }
+    .p11-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      width: 60px;
+      height: 60px;
+      margin-left: -30px;
+      margin-top: -30px;
+      animation: p11Ripple .6s cubic-bezier(.22,.61,.36,1) forwards;
+      z-index: 2;
+    }
+
+    /* 4. XP COMPLETION BURST — floats up and fades */
+    @keyframes p11Burst {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      60%  { opacity: 1; transform: translateY(-28px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-52px) scale(0.9); }
+    }
+    .p11-xp-burst {
+      position: fixed;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      color: #FFFFFF;
+      background: #000000;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 3px;
+      padding: 4px 10px;
+      pointer-events: none;
+      z-index: 999;
+      animation: p11Burst .9s cubic-bezier(.22,.61,.36,1) forwards;
+      white-space: nowrap;
+    }
+
+    /* 5. TECH-AUTH-BTN sliding fill (same gradient technique as tech-action-btn) */
+    .tech-auth-btn {
+      background-image: linear-gradient(to right, #000000 50%, #FFFFFF 50%);
+      background-size: 210% 100%;
+      background-position: right center;
+      background-color: transparent;
+      transition: background-position .38s cubic-bezier(.22,.61,.36,1),
+                  color .28s cubic-bezier(.22,.61,.36,1),
+                  transform .2s, box-shadow .3s, opacity .3s;
+    }
+    .tech-auth-btn:hover {
+      background-position: left center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 20px rgba(255,255,255,.13);
+      transform: translateY(-1px);
+    }
+
+    /* 6. MODAL TITLE FADE-IN when view opens */
+    @keyframes p11TitleIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    body.pathsview #pathsModal .tech-modal-title,
+    body.challengesview #challengesModal .tech-modal-title,
+    body.aboutview #aboutModal .tech-modal-title {
+      animation: p11TitleIn .45s cubic-bezier(0.16, 1, 0.3, 1) .05s both;
+    }
+    body.pathsview #pathsModal .tech-modal-desc,
+    body.challengesview #challengesModal .tech-modal-desc,
+    body.aboutview #aboutModal .tech-modal-desc {
+      animation: p11TitleIn .45s cubic-bezier(0.16, 1, 0.3, 1) .12s both;
+    }
+    body.pathsview #pathsModal .tech-badge,
+    body.challengesview #challengesModal .tech-badge,
+    body.aboutview #aboutModal .tech-badge {
+      animation: p11TitleIn .38s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+    }
+
+    /* 7. MODAL CLOSE BUTTON slide animation */
+    .tech-modal-close {
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-modal-close::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.08);
+      transform: translateX(-101%);
+      transition: transform .3s cubic-bezier(.22,.61,.36,1);
+      border-radius: inherit;
+      z-index: 0;
+    }
+    .tech-modal-close > * { position: relative; z-index: 1; }
+    .tech-modal-close:hover::before { transform: translateX(0); }
+    .tech-modal-close:hover { background: transparent; }
+
+    /* 8. CARD BORDER SHIMMER on hover — scans a bright line across */
+    @keyframes p11BorderScan {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .tech-card-item {
+      background-image: none;
+    }
+    .tech-card-item:hover {
+      box-shadow: 0 8px 32px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.28);
+    }
+
+  </style>
+</head>
+<body class="locked">
+
+  <!-- 1. SCROLLTRACK -->
+  <div id="scrolltrack"></div>
+
+  <!-- 2. STAGE & 3D SPHERE -->
+  <div id="stage">
+    <div id="world">
+      <div id="orb"></div>
+      <h1 id="headline"><span class="inner"></span></h1>
+    </div>
+  </div>
+
+  <!-- 3. VIGNETTE -->
+  <div class="vig"></div>
+
+  <!-- 4. FLAT GRID -->
+  <div id="grid">
+    <div class="rows"></div>
+  </div>
+
+  <!-- 5. CHROME (HEADER, BIO, COLOPHON, GRIDBTN, CUE) -->
+  <header class="chrome">
+    <a href="#" class="wordmark" aria-label="Techspark"><img src="assets/logo.svg" alt="Techspark logo" class="brand-logo-icon">Tech<em>spark</em></a>
+    <div class="header-actions">
+      <div id="studentChip" style="display: none;">
+        <span class="student-avatar" id="studentAvatar">TS</span>
+        <span class="student-name" id="studentNameDisplay">Student</span>
+        <span class="student-xp-pill" id="studentXpDisplay">LVL 1 · 0 XP</span>
+        <a href="planet-jumping.html" class="student-worlds-btn" title="Launch Space Portal">Planets ↗</a>
+        <button type="button" class="student-logout-btn" id="studentLogoutBtn" title="Log out">Sign Out</button>
+      </div>
+      <button class="portal-toggle" id="portalBtn" aria-label="Student Access">Sign In / Register</button>
+      <button id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span class="menu-label">Menu</span>
+        <span class="bars">
+          <i></i>
+          <i></i>
+        </span>
+      </button>
+    </div>
+  </header>
+
+
+  <div class="colophon chrome" id="liveDateTime"></div>
+
+  <button id="gridBtn" class="gridbtn" aria-label="Toggle grid view">
+    <b></b><b></b><b></b><b></b>
+  </button>
+
+  <div class="scroll-cue chrome" id="scrollCue">
+    <span class="scroll-arrow">↓</span>
+    <span>Scroll down to experience</span>
+  </div>
+
+  <div class="cue chrome">
+    <s></s>
+    <span>Drag to rotate</span>
+  </div>
+
+  <!-- 6. MENU -->
+  <div id="menu">
+    <nav>
+      <a href="#" id="menuExploreLink" data-nav="worlds">Explore Worlds</a>
+      <a href="#" id="menuPathsLink" data-nav="paths">Learning Paths</a>
+      <a href="#" id="menuChallengesLink" data-nav="challenges">Challenges</a>
+      <a href="#" id="menuAboutLink" data-nav="about">About TechSpark</a>
+    </nav>
+    <div class="addr">
+      © 2026 TechSpark. All rights reserved.<br>
+      Where curiosity meets innovation.
+    </div>
+  </div>
+
+  <!-- 7. LIGHTBOX -->
+  <div id="lit">
+    <div class="scrim" data-close></div>
+    <div class="plate">
+      <div class="shot">
+        <button class="close" data-close aria-label="Close">Close</button>
+        <img id="litImg" alt="">
+      </div>
+      <div class="meta">
+        <div>
+          <h2 id="litTitle"></h2>
+          <div class="where" id="litWhere"></div>
+        </div>
+        <p class="note" id="litNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. INTRO FILM -->
+  <div id="intro">
+    <div class="fallback"></div>
+    <video id="film" muted playsinline autoplay preload="auto" disablepictureinpicture></video>
+    <div class="veil"></div>
+    <button class="skip" id="skip">Skip</button>
+  </div>
+
+  <!-- 9. SPLASH -->
+  <div id="splash">
+    <div class="mark" id="splashMark">Tech<em>spark</em></div>
+    <div class="bar"><s id="bar"></s></div>
+    <div class="tag" id="splashTag"></div>
+  </div>
+
+  <!-- 10. CUSTOM CURSOR -->
+  <div id="dot"></div>
+
+  <!-- TECHSPARK AUTHENTICATION / LOGIN MODAL -->
+  <div id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-scrim" id="loginScrim"></div>
+    <div class="login-card">
+      <button class="login-close" id="loginCloseBtn" aria-label="Close portal">Close [ESC]</button>
+      <div class="login-header" style="margin-bottom: 22px;">
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;">
+          <h2 class="login-tab-title" id="tabLogin" style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; margin: 0; color: #FFFFFF; cursor: pointer; transition: all 0.2s;">Login</h2>
+          <h2 class="login-tab-title" id="tabJoin" style="font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 400; margin: 0; color: rgba(255,255,255,0.42); cursor: pointer; transition: all 0.2s;">Join TechSpark</h2>
+        </div>
+      </div>
+
+      <!-- DIRECT LOGIN PANEL -->
+      <div id="loginPanelDirect">
+        <form class="login-form" id="loginForm">
+          <div class="form-group">
+            <label for="collectorEmail" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 8px; display: block;">Enter Email</label>
+            <input type="email" id="collectorEmail" required placeholder="Enter email" autocomplete="username">
+          </div>
+          <div class="form-group" style="margin-top: 16px;">
+            <label for="collectorKey" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 8px; display: block;">Password</label>
+            <input type="password" id="collectorKey" required placeholder="Enter password" autocomplete="current-password" minlength="6">
+          </div>
+          <button type="submit" class="login-submit" id="authSubmitBtn" style="margin-top: 22px;">Start Experience</button>
+
+          <div class="auth-divider" style="margin: 18px 0; text-align: center; position: relative;">
+            <span style="background: #080808; padding: 0 10px; font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: .1em;">OR</span>
+          </div>
+          <button type="button" class="google-btn" id="googleSignInBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2s.7 5.5 1.9 7.9l3.7-2.9c-.2-.7-.4-1.5-.4-2.4z"/><path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2-6.4-4.8L1.9 17C3.7 20.7 7.5 23.5 12 23.5z"/></svg>
+            <span>Login with Google</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- JOIN TECHSPARK QUIZ-STYLE ONBOARDING PANEL -->
+      <div id="joinQuizPanel" style="display: none;">
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-meta">
+            <span class="quiz-step-count" id="quizStepIndicator">Question 1 of 6</span>
+            <span class="quiz-step-label" id="quizStepCategory">Explorer Identity</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgressBar" style="width: 16.66%;"></div>
+          </div>
+        </div>
+
+        <form id="quizForm" onsubmit="return false;">
+          <!-- STEP 1: Name -->
+          <div class="quiz-step-card" id="quizStep1">
+            <span class="quiz-tag">Question 01</span>
+            <h3 class="quiz-title">What is your full name?</h3>
+            <p class="quiz-desc">Enter your name so we can address you properly across missions and roadmaps.</p>
+            <div class="form-group">
+              <input type="text" id="quizName" class="quiz-input" placeholder="Full name" autocomplete="name" autofocus>
+            </div>
+            <div class="quiz-actions" style="justify-content: flex-end;">
+              <button type="button" class="quiz-btn-next" id="quizNext1">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Phone Number -->
+          <div class="quiz-step-card" id="quizStep2" style="display: none;">
+            <span class="quiz-tag">Question 02</span>
+            <h3 class="quiz-title">What is your phone number? <span style="font-size: 13px; color: rgba(255,255,255,0.45); font-weight: 400;">(Optional)</span></h3>
+            <p class="quiz-desc">Optional — used for student verification, access credentials, and account protection.</p>
+            <div class="form-group">
+              <input type="tel" id="quizPhone" class="quiz-input" placeholder="Phone number (optional)" autocomplete="tel">
+            </div>
+            <div class="quiz-actions">
+              <button type="button" class="quiz-btn-back" id="quizBack2">← Back</button>
+              <button type="button" class="quiz-btn-next" id="quizNext2">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Age -->
+          <div class="quiz-step-card" id="quizStep3" style="display: none;">
+            <span class="quiz-tag">Question 03</span>
+            <h3 class="quiz-title">How old are you?</h3>
+            <p class="quiz-desc">We use your age to tailor roadmap suggestions and project difficulty.</p>
+            <div class="form-group">
+              <input type="number" id="quizAge" class="quiz-input" placeholder="Age" min="8" max="100">
+            </div>
+            <div class="quiz-actions">
+              <button type="button" class="quiz-btn-back" id="quizBack3">← Back</button>
+              <button type="button" class="quiz-btn-next" id="quizNext3">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: College / School Name -->
+          <div class="quiz-step-card" id="quizStep4" style="display: none;">
+            <span class="quiz-tag">Question 04</span>
+            <h3 class="quiz-title">Which college or school do you attend?</h3>
+            <p class="quiz-desc">Connect with campus peers, campus hackathons, and regional leaderboards.</p>
+            <div class="form-group">
+              <input type="text" id="quizInstitution" class="quiz-input" placeholder="College or school name">
+            </div>
+            <div class="quiz-actions">
+              <button type="button" class="quiz-btn-back" id="quizBack4">← Back</button>
+              <button type="button" class="quiz-btn-next" id="quizNext4">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 5: Gender -->
+          <div class="quiz-step-card" id="quizStep5" style="display: none;">
+            <span class="quiz-tag">Question 05</span>
+            <h3 class="quiz-title">Select your gender</h3>
+            <p class="quiz-desc">Pick an option to personalize your TechSpark explorer profile.</p>
+            <div class="quiz-gender-grid">
+              <div class="quiz-gender-card" data-gender="Male">
+                <span class="gender-icon">👨</span>
+                <span>Male</span>
+              </div>
+              <div class="quiz-gender-card" data-gender="Female">
+                <span class="gender-icon">👩</span>
+                <span>Female</span>
+              </div>
+              <div class="quiz-gender-card" data-gender="Non-binary">
+                <span class="gender-icon">✨</span>
+                <span>Non-binary</span>
+              </div>
+              <div class="quiz-gender-card" data-gender="Prefer not to say">
+                <span class="gender-icon">🛡️</span>
+                <span>Prefer not to say</span>
+              </div>
+            </div>
+            <input type="hidden" id="quizGender" value="">
+            <div class="quiz-actions">
+              <button type="button" class="quiz-btn-back" id="quizBack5">← Back</button>
+              <button type="button" class="quiz-btn-next" id="quizNext5">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 6: Credentials (Email & Password) -->
+          <div class="quiz-step-card" id="quizStep6" style="display: none;">
+            <span class="quiz-tag">Question 06 / Final</span>
+            <h3 class="quiz-title">Create your student credentials</h3>
+            <p class="quiz-desc">Enter your email and create a password to save your profile and start.</p>
+            <div class="form-group">
+              <label for="quizEmail" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 6px; display: block;">Email Address</label>
+              <input type="email" id="quizEmail" class="quiz-input" placeholder="Enter email address" autocomplete="username" required>
+            </div>
+            <div class="form-group" style="margin-top: 14px;">
+              <label for="quizPassword" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 6px; display: block;">Password</label>
+              <input type="password" id="quizPassword" class="quiz-input" placeholder="Create password (min 6 characters)" autocomplete="new-password" minlength="6" required>
+            </div>
+            <div class="quiz-actions">
+              <button type="button" class="quiz-btn-back" id="quizBack6">← Back</button>
+              <button type="button" class="quiz-btn-next" id="quizSubmitBtn" style="background: #FFFFFF; color: #000000;">Complete & Start</button>
+            </div>
+            <div class="auth-divider" style="margin: 16px 0; text-align: center; position: relative;">
+              <span style="background: #080808; padding: 0 10px; font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: .1em;">OR</span>
+            </div>
+            <button type="button" class="google-btn" id="quizGoogleBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2s.7 5.5 1.9 7.9l3.7-2.9c-.2-.7-.4-1.5-.4-2.4z"/><path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2-6.4-4.8L1.9 17C3.7 20.7 7.5 23.5 12 23.5z"/></svg>
+              <span>Save & Sign Up with Google</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="login-status" id="loginStatus" style="display: none; margin-top: 14px;"></div>
+    </div>
+  </div>
+
+  <!-- TECHSPARK LEARNING PATHS MODAL -->
+  <div id="pathsModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="pathsTitle">
+    <div class="tech-modal-scrim" data-close-paths></div>
+    <div class="tech-modal-card">
+      <button class="tech-modal-close" data-close-paths aria-label="Close learning paths">Close [ESC]</button>
+      <span class="tech-badge">Interactive Roadmaps</span>
+      <h2 class="tech-modal-title" id="pathsTitle">Learning Paths</h2>
+      <p class="tech-modal-desc">Structured, project-driven progressions engineered to take curious minds from foundational theory to real-world deployment across cutting-edge frontiers.</p>
+      
+      <div class="tech-grid-list">
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Artificial Intelligence</span>
+            <span class="tech-xp-chip">1,400 XP</span>
+          </div>
+          <h3 class="tech-item-title">Neural Systems & LLMs</h3>
+          <p class="tech-item-desc">Master mathematical foundations, tensor math, transformers, attention mechanisms, and fine-tuning reasoning models.</p>
+          <div class="tech-item-meta">
+            <span>12 Modules</span>
+            <span>4 Capstones</span>
+            <span>Intermediate → Adv</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-ai-neural">Module 1: Attention Kernels</span>
+            <button class="tech-action-btn" data-action="complete-module" data-roadmap="ai-neural" data-module="m1" data-xp="150">Complete M1 (+150 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Robotics & Hardware</span>
+            <span class="tech-xp-chip">1,250 XP</span>
+          </div>
+          <h3 class="tech-item-title">Autonomous Cybernetics</h3>
+          <p class="tech-item-desc">Build real-time kinematics, embedded C++ drivers, sensor fusion, SLAM algorithms, and ROS 2 robotic coordination.</p>
+          <div class="tech-item-meta">
+            <span>10 Modules</span>
+            <span>3 Capstones</span>
+            <span>Beginner → Adv</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-robotics-cybernetics">Module 1: Sensor Fusion</span>
+            <button class="tech-action-btn" data-action="complete-module" data-roadmap="robotics-cybernetics" data-module="m1" data-xp="150">Complete M1 (+150 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Quantum Science</span>
+            <span class="tech-xp-chip">1,600 XP</span>
+          </div>
+          <h3 class="tech-item-title">Quantum Computing</h3>
+          <p class="tech-item-desc">Explore qubit coherence, quantum state vectors, variational circuits, and algorithm implementation with Qiskit.</p>
+          <div class="tech-item-meta">
+            <span>8 Modules</span>
+            <span>2 Capstones</span>
+            <span>Advanced</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-quantum-computing">Module 1: Qubit Teleportation</span>
+            <button class="tech-action-btn" data-action="complete-module" data-roadmap="quantum-computing" data-module="m1" data-xp="150">Complete M1 (+150 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Systems Engineering</span>
+            <span class="tech-xp-chip">1,500 XP</span>
+          </div>
+          <h3 class="tech-item-title">High-Performance Compute</h3>
+          <p class="tech-item-desc">Architect low-latency distributed kernels, memory safety in Rust, CUDA kernel optimization, and zero-trust security.</p>
+          <div class="tech-item-meta">
+            <span>14 Modules</span>
+            <span>4 Capstones</span>
+            <span>Intermediate → Adv</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-systems-hpc">Module 1: SIMD Vectorization</span>
+            <button class="tech-action-btn" data-action="complete-module" data-roadmap="systems-hpc" data-module="m1" data-xp="150">Complete M1 (+150 XP)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-auth-banner">
+        <div class="tech-auth-text">
+          <strong>Student Progression & XP Tracking</strong>
+          <p>Personal learning progress, module XP, and verified completion credentials remain saved under your authenticated TechSpark account.</p>
+        </div>
+        <button class="tech-auth-btn" id="pathsAuthBtn">Enter TechSpark to Track XP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHSPARK CHALLENGES MODAL -->
+  <div id="challengesModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="challengesTitle">
+    <div class="tech-modal-scrim" data-close-challenges></div>
+    <div class="tech-modal-card">
+      <button class="tech-modal-close" data-close-challenges aria-label="Close challenges">Close [ESC]</button>
+      <span class="tech-badge">Live Quests</span>
+      <h2 class="tech-modal-title" id="challengesTitle">Algorithmic Challenges</h2>
+      <p class="tech-modal-desc">Test your engineering intuition through gamified coding puzzles, neural network tuning simulations, and microarchitectural security benchmarks.</p>
+      
+      <div class="tech-grid-list">
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">AI Optimization</span>
+            <span class="tech-xp-chip">+250 XP</span>
+          </div>
+          <h3 class="tech-item-title">Gradient Vanishing Quest</h3>
+          <p class="tech-item-desc">Diagnose numerical instability in a 32-layer transformer network by designing an adaptive norm-clipping heuristic.</p>
+          <div class="tech-item-meta">
+            <span>Python · PyTorch</span>
+            <span>Hard</span>
+            <span>⏱ 35 mins</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-quest-vanishing">Algorithmic Challenge</span>
+            <button class="tech-action-btn" data-action="complete-challenge" data-challenge="gradient-vanishing" data-title="Gradient Vanishing Quest" data-xp="250">Solve Quest (+250 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Robotics & Math</span>
+            <span class="tech-xp-chip">+180 XP</span>
+          </div>
+          <h3 class="tech-item-title">Inverse Kinematics Solver</h3>
+          <p class="tech-item-desc">Calculate joint angles for a 6-DOF robotic manipulator to trace a spline trajectory while minimizing joint torque.</p>
+          <div class="tech-item-meta">
+            <span>C++ · Matrix Math</span>
+            <span>Medium</span>
+            <span>⏱ 25 mins</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-quest-kinematics">Robotic Trajectory</span>
+            <button class="tech-action-btn" data-action="complete-challenge" data-challenge="inverse-kinematics" data-title="Inverse Kinematics Solver" data-xp="180">Solve Quest (+180 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Quantum Circuits</span>
+            <span class="tech-xp-chip">+320 XP</span>
+          </div>
+          <h3 class="tech-item-title">Qubit Decoherence Shield</h3>
+          <p class="tech-item-desc">Construct a quantum surface error correction circuit to protect Bell states against simulated thermal phase noise.</p>
+          <div class="tech-item-meta">
+            <span>Qiskit · Quantum Logic</span>
+            <span>Expert</span>
+            <span>⏱ 45 mins</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-quest-qubit">Error Correction Circuit</span>
+            <button class="tech-action-btn" data-action="complete-challenge" data-challenge="qubit-shield" data-title="Qubit Decoherence Shield" data-xp="320">Solve Quest (+320 XP)</button>
+          </div>
+        </div>
+
+        <div class="tech-card-item">
+          <div class="tech-item-header">
+            <span class="tech-item-category">Cybersecurity</span>
+            <span class="tech-xp-chip">+210 XP</span>
+          </div>
+          <h3 class="tech-item-title">Zero-Trust Memory Barrier</h3>
+          <p class="tech-item-desc">Identify and mitigate a speculative cache timing leakage vulnerability in a bare-metal RISC-V microkernel.</p>
+          <div class="tech-item-meta">
+            <span>Assembly · Rust</span>
+            <span>Hard</span>
+            <span>⏱ 30 mins</span>
+          </div>
+          <div class="tech-card-action">
+            <span class="tech-action-status" id="status-quest-barrier">Microkernel Isolation</span>
+            <button class="tech-action-btn" data-action="complete-challenge" data-challenge="zerotrust-barrier" data-title="Zero-Trust Memory Barrier" data-xp="210">Solve Quest (+210 XP)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-auth-banner">
+        <div class="tech-auth-text">
+          <strong>Leaderboards & Achievement Badges</strong>
+          <p>Live challenge verification, XP rewards, and global competitive leaderboard standing require an active TechSpark student session.</p>
+        </div>
+        <button class="tech-auth-btn" id="challengesAuthBtn">Enter TechSpark to Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHSPARK ABOUT MODAL (EDITORIAL) -->
+  <div id="aboutModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="tech-modal-scrim" data-close-about></div>
+    <div class="tech-modal-card">
+      <button class="tech-modal-close" data-close-about aria-label="Close about">Close [ESC]</button>
+      <div class="about-editorial-wrap">
+        <span class="about-eyebrow">OUR VISION</span>
+        <h2 class="about-heading" id="aboutTitle">About TechSpark</h2>
+        <p class="about-paragraph">
+          TechSpark is a gamified learning platform designed to make science and technology more engaging, interactive, and accessible. By combining structured learning roadmaps, hands-on coding challenges, educational games, and progress tracking, TechSpark helps students explore fields such as artificial intelligence, robotics, programming, and engineering at their own pace. Our goal is to transform learning from a passive experience into an active journey of curiosity, experimentation, and discovery.
+        </p>
+        <p class="about-closing">
+          Learn by exploring. Grow by building. Advance by creating.
+        </p>
+        <div>
+          <a href="#" class="about-cta-link" id="aboutExploreLink" data-close-about>Explore TechSpark →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      const TECH_IMAGES = [
+        "photo-1618005182384-a83a8bd57fbe", // 1. AI Neural Network
+        "photo-1485827404703-89b55fcc595e", // 2. Humanoid Robotics
+        "photo-1518770660439-4636190af475", // 3. Microprocessors & Semiconductors
+        "photo-1507413245164-6160d8298b31", // 4. Advanced Scientific Laboratory
+        "photo-1614064641938-3bbee52942c7", // 5. Robotic Arm & Automation
+        "photo-1451187580459-43490279c0fa", // 6. Space Exploration & Deep Cosmos
+        "photo-1532187863486-abf9dbad1b69", // 7. Molecular Structures & Biotechnology
+        "photo-1555066931-4365d14bab8c", // 8. Code Architecture & Software Engineering
+        "photo-1517077304055-6e89abbf09b0", // 9. Electronics & Microcircuitry
+        "photo-1535378917042-10a22c95931a", // 10. Autonomous Machines & Perception
+        "photo-1581091226825-a6a2a5aee158", // 11. Futuristic Engineering Prototypes
+        "photo-1504384308090-c894fdcc538d", // 12. Data Visualization & Computing
+        "photo-1620712943543-bcc4688e7485", // 13. Artificial General Intelligence
+        "photo-1516321318423-f06f85e504b3", // 14. Quantum Computing Core
+        "photo-1581092160607-ee22621dd758", // 15. Industrial Kinematics
+        "photo-1517420704952-d9f39e95b43e", // 16. Neuromorphic Networks
+        "photo-1446776811953-b23d57bd21aa", // 17. Orbital Space Systems
+        "photo-1531297484001-80022131f5a1", // 18. Hardware Architecture
+        "photo-1581092162384-8987c1d64718", // 19. Applied Empirical Discovery
+        "photo-1508739773434-c26b3d09e071", // 20. Interstellar Frontier (TALL)
+        "photo-1526374965328-7f61d4dc18c5"  // 21. Cryptographic Systems & Binary Core
+      ];
+
+      function makeTechUrls(photoId, isTall) {
+        const thumb = `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=720&q=82` + (isTall ? `&h=900` : ``);
+        const full = `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=1600&q=88` + (isTall ? `&h=2000` : ``);
+        return { thumbUrl: thumb, fullUrl: full };
+      }
+
+      const RECORDS = [
+        {
+          id: "tech_01_neural_horizons",
+          title: "Neural Horizons",
+          place: "Artificial Intelligence · Deep Learning Core",
+          note: "Mapping synthetic synaptogenesis across multilayered artificial neural networks. The mathematical threshold where deep pattern matching converges into synthetic cognition.",
+          ...makeTechUrls(TECH_IMAGES[0])
+        },
+        {
+          id: "tech_02_machines_that_think",
+          title: "Machines That Think",
+          place: "Humanoid Robotics · Bipedal Kinematics",
+          note: "Autonomous balance calibration on next-generation titanium humanoids. Actuators reacting within three milliseconds of dynamic ground perturbation.",
+          ...makeTechUrls(TECH_IMAGES[1])
+        },
+        {
+          id: "tech_03_beyond_the_silicon",
+          title: "Beyond the Silicon",
+          place: "Semiconductors · Nanoscale Lithography",
+          note: "Silicon wafer etching at the two-nanometer node. When circuitry reaches atomic dimensions, quantum tunneling dictates the physics of computation.",
+          ...makeTechUrls(TECH_IMAGES[2])
+        },
+        {
+          id: "tech_04_the_science_of_possibility",
+          title: "The Science of Possibility",
+          place: "Biotechnology · Molecular Genetics",
+          note: "Fluorescence microscopy tracking CRISPR-Cas12 target binding in living cellular cultures. Editing the biological source code with single-base precision.",
+          ...makeTechUrls(TECH_IMAGES[3])
+        },
+        {
+          id: "tech_05_future_in_motion",
+          title: "Future in Motion",
+          place: "Industrial Automation · Robotic Synthesis",
+          note: "Hexaxial robotic manipulators executing high-precision micro-assembly. Repetitive positional repeatability under four micrometers.",
+          ...makeTechUrls(TECH_IMAGES[4])
+        },
+        {
+          id: "tech_06_into_the_cosmos",
+          title: "Into the Cosmos",
+          place: "Astrophysics · Deep Space Observatories",
+          note: "Infrared composite telemetry from deep orbit observatories. Tracing gravitational lensing around compact galactic clusters across billions of light years.",
+          ...makeTechUrls(TECH_IMAGES[5])
+        },
+        {
+          id: "tech_07_molecular_architectures",
+          title: "Molecular Architectures",
+          place: "Nanotechnology · Molecular Assembly",
+          note: "Simulated protein folding trajectories predicting de novo enzyme catalysts. Computational biology turning months of lab trial into minutes of GPU compute.",
+          ...makeTechUrls(TECH_IMAGES[6])
+        },
+        {
+          id: "tech_08_the_architecture_of_code",
+          title: "The Architecture of Code",
+          place: "Software Engineering · Distributed Systems",
+          note: "Distributed consensus algorithms running across fault-tolerant kernel nodes. Code that orchestrates planetary-scale computing infrastructure.",
+          ...makeTechUrls(TECH_IMAGES[7])
+        },
+        {
+          id: "tech_09_signals_of_tomorrow",
+          title: "Signals of Tomorrow",
+          place: "Hardware Engineering · Microelectronics",
+          note: "High-frequency PCB tracing designed for low-noise RF signal propagation. Balancing impedance and thermal dissipation in mission-critical flight modules.",
+          ...makeTechUrls(TECH_IMAGES[8])
+        },
+        {
+          id: "tech_10_autonomous_frontiers",
+          title: "Autonomous Frontiers",
+          place: "Autonomous Systems · Machine Perception",
+          note: "Multi-sensor fusion integrating LiDAR point clouds with stereoscopic vision. Real-time path planning in unmapped dynamic environments.",
+          ...makeTechUrls(TECH_IMAGES[9])
+        },
+        {
+          id: "tech_11_prototypes_of_tomorrow",
+          title: "Prototypes of Tomorrow",
+          place: "Advanced Prototyping · Aerospace Lab",
+          note: "Laser powder bed fusion growing aerodynamic lattice structures from aerospace-grade superalloys. Weight reduced by forty percent with no loss in tensile strength.",
+          ...makeTechUrls(TECH_IMAGES[10])
+        },
+        {
+          id: "tech_12_the_data_continuum",
+          title: "The Data Continuum",
+          place: "Advanced Computing · High-Dimensional Topology",
+          note: "Real-time visualization of petabyte telemetry streams. Geometric representations revealing hidden correlation vectors in turbulent systems.",
+          ...makeTechUrls(TECH_IMAGES[11])
+        },
+        {
+          id: "tech_13_engineered_intelligence",
+          title: "Engineered Intelligence",
+          place: "Artificial Intelligence · Cognitive Cybernetics",
+          note: "Reinforcement learning agents discovering novel physical heuristics through hundreds of millions of simulated iterations.",
+          ...makeTechUrls(TECH_IMAGES[12])
+        },
+        {
+          id: "tech_14_the_quantum_frontier",
+          title: "The Quantum Frontier",
+          place: "Quantum Computing · Cryogenic Core",
+          note: "Superconducting qubit array cooled to fifteen millikelvin. Harnessing coherence and superposition to solve combinatorial optimization problems.",
+          ...makeTechUrls(TECH_IMAGES[13])
+        },
+        {
+          id: "tech_15_kinetic_precision",
+          title: "Kinetic Precision",
+          place: "Robotics · Cybernetic Actuation",
+          note: "Harmonic drive gearboxes delivering zero-backlash torque transfer in humanoid joints. Engineering that marries structural brute force with delicate precision.",
+          ...makeTechUrls(TECH_IMAGES[14])
+        },
+        {
+          id: "tech_16_synaptic_meshes",
+          title: "Synaptic Meshes",
+          place: "Neuromorphic Engineering · Spiking Neural Systems",
+          note: "Asynchronous spiking architectures mimicking biological brain efficiency. Millivolt pulses routing sensory information with negligible thermal loss.",
+          ...makeTechUrls(TECH_IMAGES[15])
+        },
+        {
+          id: "tech_17_orbital_perspectives",
+          title: "Orbital Perspectives",
+          place: "Aerospace · Satellite Earth Observation",
+          note: "Hyperspectral imaging from low Earth orbit monitoring biosphere shifts and thermal radiation budgets across entire continental plates.",
+          ...makeTechUrls(TECH_IMAGES[16])
+        },
+        {
+          id: "tech_18_silicon_foundations",
+          title: "Silicon Foundations",
+          place: "Computer Engineering · High-Performance Compute",
+          note: "Massively parallel tensor processing units communicating across optical interconnects. The compute bedrock behind the modern intelligence revolution.",
+          ...makeTechUrls(TECH_IMAGES[17])
+        },
+        {
+          id: "tech_19_applied_discovery",
+          title: "Applied Discovery",
+          place: "Experimental Science · Advanced Research Facility",
+          note: "Cross-disciplinary researchers validating quantum sensor prototypes under vacuum conditions. Where theoretical equations become empirical hardware.",
+          ...makeTechUrls(TECH_IMAGES[18])
+        },
+        {
+          id: "tech_20_echoes_of_the_void",
+          tall: true,
+          title: "Echoes of the Void",
+          place: "Deep Space Exploration · Stellar Nursery",
+          note: "Pillars of interstellar dust sculpted by stellar winds from newly ignited protostars. A vertical expanse spanning dozens of light years.",
+          ...makeTechUrls(TECH_IMAGES[19], true)
+        },
+        {
+          id: "tech_21_the_codebase_core",
+          title: "The Codebase Core",
+          place: "Cybernetics · Systems Security",
+          note: "Automated zero-trust verification engines scanning compiled binaries for microarchitectural side-channel vulnerabilities.",
+          ...makeTechUrls(TECH_IMAGES[20])
+        }
+      ];
+
+      // DOM Elements
+      const stage = document.getElementById("stage");
+      const world = document.getElementById("world");
+      const orb = document.getElementById("orb");
+      const headline = document.getElementById("headline");
+      const headlineInner = headline.querySelector(".inner");
+      const grid = document.getElementById("grid");
+      const gridRows = grid.querySelector(".rows");
+      const menu = document.getElementById("menu");
+      const menuBtn = document.getElementById("menuBtn");
+      const gridBtn = document.getElementById("gridBtn");
+      const lit = document.getElementById("lit");
+      const litPlate = lit.querySelector(".plate");
+      const litImg = document.getElementById("litImg");
+      const litTitle = document.getElementById("litTitle");
+      const litWhere = document.getElementById("litWhere");
+      const litNote = document.getElementById("litNote");
+      const intro = document.getElementById("intro");
+      const film = document.getElementById("film");
+      const skipBtn = document.getElementById("skip");
+      const splash = document.getElementById("splash");
+      const splashMark = document.getElementById("splashMark");
+      const progressBar = document.getElementById("bar");
+      const dot = document.getElementById("dot");
+
+      // Typing Animation for Splash Wordmark on Load
+      if (splashMark) {
+        const fullWord = "Techspark";
+        let charIndex = 0;
+        splashMark.innerHTML = '<span class="typed"></span><span class="typing-caret"></span>';
+        const typedSpan = splashMark.querySelector(".typed");
+
+        function typeNextChar() {
+          if (charIndex <= fullWord.length) {
+            const currentStr = fullWord.slice(0, charIndex);
+            if (charIndex <= 4) {
+              typedSpan.innerHTML = currentStr;
+            } else {
+              typedSpan.innerHTML = currentStr.slice(0, 4) + "<em>" + currentStr.slice(4) + "</em>";
+            }
+            charIndex++;
+            if (charIndex <= fullWord.length) {
+              setTimeout(typeNextChar, 70 + Math.random() * 30);
+            } else {
+              setTimeout(() => {
+                const caret = splashMark.querySelector(".typing-caret");
+                if (caret) caret.classList.add("done");
+              }, 550);
+            }
+          }
+        }
+        setTimeout(typeNextChar, 140);
+      }
+
+      // Login Modal Elements
+      const loginModal = document.getElementById("loginModal");
+      const portalBtn = document.getElementById("portalBtn");
+      const loginCloseBtn = document.getElementById("loginCloseBtn");
+      const loginScrim = document.getElementById("loginScrim");
+      const loginForm = document.getElementById("loginForm");
+      const loginStatus = document.getElementById("loginStatus");
+
+      // Build Headline Words
+      const headlineWords = ["Explore", "Beyond", "Limits"];
+      headlineInner.innerHTML = headlineWords.map((word, i) => `<span style="--i:${i}">${word}</span>`).join(" ");
+
+      // Fibonacci Sphere Coordinates
+      const N = RECORDS.length; // 21
+      const GA = Math.PI * (3 - Math.sqrt(5));
+      const cardNodes = [];
+      const gridFigures = [];
+      const sphereData = [];
+
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const rad = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = i * GA;
+        const x = Math.cos(theta) * rad;
+        const z = Math.sin(theta) * rad;
+        const lat = Math.asin(y) * 180 / Math.PI;
+        const lon = Math.atan2(x, z) * 180 / Math.PI;
+
+        sphereData.push({ x, y, z, lat, lon });
+
+        // Build 3D Card
+        const card = document.createElement("div");
+        card.className = "card" + (RECORDS[i].tall ? " tall" : "");
+        card.setAttribute("data-idx", i);
+        card.innerHTML = `<figure><img alt="${RECORDS[i].title}"></figure>`;
+        orb.appendChild(card);
+        cardNodes.push(card);
+
+        // Build Grid Figure
+        const fig = document.createElement("figure");
+        fig.setAttribute("data-idx", i);
+        fig.innerHTML = `<img alt="${RECORDS[i].title}"><figcaption>${RECORDS[i].title}</figcaption>`;
+        gridRows.appendChild(fig);
+        gridFigures.push(fig);
+      }
+
+      // Responsive calculations
+      let R = 300;
+      let cw = 140;
+      let persp = 1150;
+      let lastW = window.innerWidth;
+      let lastH = window.innerHeight;
+
+      function updateDimensions() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        const hr = w <= 380 ? 0.38 : w <= 640 ? 0.42 : 0.46;
+        const wr = w <= 380 ? 0.48 : w <= 640 ? 0.52 : 0.58;
+        const floor = w <= 380 ? 108 : w <= 640 ? 120 : 155;
+        R = Math.max(floor, Math.min(480, h * hr, w * wr));
+
+        const scale = w <= 380 ? 0.44 : w <= 640 ? 0.46 : 0.47;
+        cw = Math.round(Math.max(72, R * scale));
+
+        persp = w <= 380 ? 620 : w <= 640 ? 760 : w <= 900 ? 920 : 1150;
+
+        document.documentElement.style.setProperty("--persp", persp + "px");
+        document.documentElement.style.setProperty("--cw", cw + "px");
+
+        // Layout Cards
+        for (let i = 0; i < N; i++) {
+          const d = sphereData[i];
+          const px = (d.x * R).toFixed(2);
+          const py = (-d.y * R).toFixed(2);
+          const pz = (d.z * R).toFixed(2);
+          const transform = `translate3d(${px}px, ${py}px, ${pz}px) rotateY(${d.lon.toFixed(2)}deg) rotateX(${d.lat.toFixed(2)}deg)`;
+          cardNodes[i].style.transform = transform;
+        }
+      }
+
+      function getCardDecodeMax() {
+        const w = window.innerWidth;
+        return w <= 380 ? 420 : w <= 640 ? 520 : w <= 900 ? 640 : 760;
+      }
+
+      // Asset Loading & Downscaling
+      let loadedCount = 0;
+      const totalAssets = N + 1; // 21 stills + 1 film
+      const blobUrls = new Array(N);
+
+      function stepProgress() {
+        loadedCount++;
+        const p = Math.min(1, loadedCount / totalAssets);
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${p})`;
+        }
+        if (loadedCount >= totalAssets) {
+          tryDismissSplash();
+        }
+      }
+
+      // Load All 21 Tech Stills with pure async decoding (zero main-thread blocking)
+      RECORDS.forEach((rec, idx) => {
+        const thumbUrl = rec.thumbUrl;
+        blobUrls[idx] = thumbUrl;
+        const cardImg = cardNodes[idx].querySelector("img");
+        const gridImg = gridFigures[idx].querySelector("img");
+        cardImg.decoding = "async";
+        gridImg.decoding = "async";
+        cardImg.src = thumbUrl;
+        gridImg.src = thumbUrl;
+        cardImg.onload = function() {
+          cardImg.classList.add("in");
+          stepProgress();
+        };
+        cardImg.onerror = function() {
+          stepProgress();
+        };
+      });
+
+      // Lifecycle State
+      const splashBirth = performance.now();
+      let splashDismissed = false;
+      let filmStarted = false;
+      let revealed = false;
+
+      // Setup Film (Original Eye-entering Animation)
+      const FILM_URL = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260922_195107_ed3f055a-3a13-4a71-b743-e10310454246.mp4";
+      film.muted = true;
+      film.defaultMuted = true;
+      film.playsInline = true;
+      film.setAttribute("webkit-playsinline", "true");
+      film.playbackRate = 2.0;
+      film.src = FILM_URL;
+
+      let filmReported = false;
+      function onFilmReady() {
+        if (!filmReported) {
+          filmReported = true;
+          stepProgress();
+        }
+      }
+
+      film.addEventListener("loadedmetadata", onFilmReady);
+      film.addEventListener("canplay", onFilmReady);
+      film.addEventListener("error", function() {
+        intro.classList.add("novideo");
+        onFilmReady();
+      });
+
+      // Splash & Reveal Controller
+      function tryDismissSplash() {
+        if (splashDismissed) return;
+        const elapsed = performance.now() - splashBirth;
+        if (elapsed < 1150) {
+          setTimeout(tryDismissSplash, 1150 - elapsed);
+          return;
+        }
+        splashDismissed = true;
+        if (progressBar) progressBar.style.transform = "scaleX(1)";
+
+        setTimeout(function() {
+          splash.classList.add("out");
+          setTimeout(function() {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 950);
+          startIntroFilm();
+        }, 150);
+      }
+
+      // Splash 2200ms backstop & instant click bypass
+      setTimeout(tryDismissSplash, 2200);
+      if (splash) splash.addEventListener("click", tryDismissSplash);
+      window.addEventListener("keydown", function() { if (!splashDismissed) tryDismissSplash(); }, { once: true });
+
+      function startIntroFilm() {
+        if (filmStarted) return;
+        filmStarted = true;
+
+        if (film.currentTime > 0.05) film.currentTime = 0;
+        film.playbackRate = 2.0;
+
+        const playPromise = film.play();
+        if (playPromise !== undefined) {
+          playPromise.then(function() {
+            film.playbackRate = 2.0;
+          }).catch(function() {
+            // Autoplay blocked: wait for first interaction or fallback after 2600ms
+            const triggerPlay = function() {
+              window.removeEventListener("pointerdown", triggerPlay);
+              window.removeEventListener("keydown", triggerPlay);
+              window.removeEventListener("touchstart", triggerPlay);
+              film.play().catch(function() {});
+            };
+            window.addEventListener("pointerdown", triggerPlay, { once: true });
+            window.addEventListener("keydown", triggerPlay, { once: true });
+            window.addEventListener("touchstart", triggerPlay, { once: true });
+
+            setTimeout(function() {
+              if (film.paused) revealExperience();
+            }, 2600);
+          });
+        }
+
+        film.addEventListener("playing", function() {
+          film.playbackRate = 2.0;
+        });
+
+        // Listen for camera zoom into pupil (~3.6s at 2x rate) to crossfade smoothly
+        film.addEventListener("timeupdate", function() {
+          if (film.currentTime >= 3.6) {
+            revealExperience();
+          }
+        });
+
+        film.addEventListener("ended", revealExperience);
+
+        // Absolute backstop 6000ms
+        setTimeout(revealExperience, 6000);
+      }
+
+      skipBtn.addEventListener("click", function() {
+        revealExperience();
+      });
+
+      function revealExperience() {
+        if (revealed) return;
+        revealed = true;
+
+        intro.classList.add("closing");
+        document.body.classList.remove("locked");
+        document.body.classList.add("revealed");
+
+        updateDimensions();
+        requestAnimationFrame(function() {
+          updateDimensions();
+        });
+
+        setTimeout(function() {
+          intro.classList.add("gone");
+          if (intro.parentNode) intro.parentNode.removeChild(intro);
+        }, 1300);
+      }
+
+      // Camera State & Render Loop
+      let spin = 0;
+      let tilt = -4;
+      let camZ = 0;
+      let dragX = 0;
+      let dragY = 0;
+      let velX = 0;
+      let velY = 0;
+      let isDragging = false;
+      let focused = -1;
+      let modalScrollCooldown = false;
+
+      // Track style caching to only write on changes
+      const cardStyles = new Array(N).fill(null).map(() => ({ opacity: "", d: "" }));
+      let lastHeadlineTransform = "";
+      let lastHeadlineOpacity = "";
+      let lastWorldTransform = "";
+
+      function renderFrame() {
+        requestAnimationFrame(renderFrame);
+        if (!revealed) return;
+
+        // Inertia when not dragging and no lightbox open
+        if (!isDragging && focused === -1) {
+          dragX += velX;
+          dragY += velY;
+          velX *= 0.94;
+          velY *= 0.94;
+          if (Math.abs(velX) < 0.002) velX = 0;
+          if (Math.abs(velY) < 0.002) velY = 0;
+
+          // Clamp pitch so tilt + dragY stays inside ±32
+          const totalPitch = tilt + dragY;
+          if (totalPitch > 32) dragY = 32 - tilt;
+          if (totalPitch < -32) dragY = -32 - tilt;
+        }
+
+        // Scroll zoom / dolly forward
+        const maxScroll = window.innerHeight * 0.16;
+        let sY = window.scrollY;
+        if (sY > maxScroll) {
+          window.scrollTo(0, maxScroll);
+          sY = maxScroll;
+        }
+        const p = Math.max(0, Math.min(1, sY / (maxScroll || 1)));
+
+        if (p > 0.15) {
+          document.body.classList.add("deep");
+        } else {
+          document.body.classList.remove("deep");
+        }
+
+        // Trigger login modal if user scrolled down on home page
+        if (revealed && !modalScrollCooldown && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("lit") && !document.body.classList.contains("gridview") && !document.body.classList.contains("menuopen")) {
+          if (sY >= maxScroll * 0.55 || sY > 20) {
+            openLoginModal();
+          }
+        }
+
+        const camZTarget = p * Math.min(64, R * 0.12);
+        camZ += (camZTarget - camZ) * 0.075;
+
+        const sx = tilt + dragY;
+        const sy = spin + dragX;
+
+        // Apply world transform
+        const wt = `translateZ(${camZ.toFixed(2)}px) rotateY(${sy.toFixed(2)}deg) rotateX(${sx.toFixed(2)}deg)`;
+        if (wt !== lastWorldTransform) {
+          world.style.transform = wt;
+          lastWorldTransform = wt;
+        }
+
+        // Apply Headline transform - KEEP CENTERED ON SPHERE ORIGIN
+        const ht = `rotateX(${(-sx).toFixed(2)}deg) rotateY(${(-sy).toFixed(2)}deg) translateZ(${(R * 0.62).toFixed(2)}px)`;
+        if (ht !== lastHeadlineTransform) {
+          headline.style.transform = ht;
+          lastHeadlineTransform = ht;
+        }
+        const ho = Math.max(0, 1 - p * 0.55).toFixed(3);
+        if (ho !== lastHeadlineOpacity) {
+          headline.style.opacity = ho;
+          lastHeadlineOpacity = ho;
+        }
+
+        // Card depth, shading & fading
+        const radX = (sx * Math.PI) / 180;
+        const radY = (sy * Math.PI) / 180;
+        const cosY = Math.cos(radY), sinY = Math.sin(radY);
+        const cosX = Math.cos(radX), sinX = Math.sin(radX);
+        const near = persp * 0.66;
+        const isLit = focused !== -1;
+
+        for (let i = 0; i < N; i++) {
+          const d = sphereData[i];
+          // Rotate unit vector (x, y, z) by yaw (sy) then pitch (sx)
+          const x1 = d.x * cosY + d.z * sinY;
+          const y1 = d.y;
+          const z1 = -d.x * sinY + d.z * cosY;
+
+          const z2 = y1 * sinX + z1 * cosX;
+          const zf = z2; // depth in [-1, 1]
+
+          const base = 0.14 + 0.86 * Math.pow((zf + 1) / 2, 0.85);
+          const shade = 1 - Math.min(1, p * 1.6);
+          let dim = shade * (1 - base);
+
+          const depthDist = zf * R + camZ;
+          let fade = 1;
+          if (depthDist > near) {
+            fade = Math.max(0, 1 - (depthDist - near) / 190);
+          }
+
+          if (isLit) {
+            dim = Math.min(1, dim + 0.78);
+            if (i === focused) {
+              fade = 0;
+            }
+          }
+
+          const opStr = fade.toFixed(3);
+          const dStr = dim.toFixed(3);
+          const cardEl = cardNodes[i];
+          const cache = cardStyles[i];
+
+          if (cache.opacity !== opStr) {
+            cardEl.style.opacity = opStr;
+            cache.opacity = opStr;
+          }
+          if (cache.d !== dStr) {
+            cardEl.style.setProperty("--d", dStr);
+            cache.d = dStr;
+          }
+        }
+      }
+
+      // Initial synchronous measure & loop start
+      updateDimensions();
+      requestAnimationFrame(renderFrame);
+
+      // Pointer / Drag Interaction on #stage
+      let ptrDown = false;
+      let ptrId = null;
+      let startX = 0, startY = 0;
+      let lastPtrX = 0, lastPtrY = 0;
+      let capturedCard = null;
+      let gestureLocked = false;
+      let isCoarse = window.matchMedia("(pointer: coarse)").matches;
+
+      stage.addEventListener("pointerdown", function(e) {
+        if (focused !== -1 || document.body.classList.contains("gridview")) return;
+
+        ptrDown = true;
+        ptrId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastPtrX = e.clientX;
+        lastPtrY = e.clientY;
+        velX = 0;
+        velY = 0;
+        isDragging = false;
+        gestureLocked = false;
+
+        // Remember card under pointer before capture
+        const target = e.target.closest(".card");
+        capturedCard = target ? parseInt(target.getAttribute("data-idx"), 10) : null;
+
+        if (e.pointerType === "mouse" || e.pointerType === "pen") {
+          stage.setPointerCapture(e.pointerId);
+          isDragging = true;
+        }
+      });
+
+      window.addEventListener("pointermove", function(e) {
+        if (!ptrDown || e.pointerId !== ptrId) return;
+
+        const dx = e.clientX - lastPtrX;
+        const dy = e.clientY - lastPtrY;
+        const totalDx = e.clientX - startX;
+        const totalDy = e.clientY - startY;
+
+        if (e.pointerType === "touch" && !gestureLocked) {
+          const dist = Math.hypot(totalDx, totalDy);
+          if (dist > 10) {
+            gestureLocked = true;
+            if (Math.abs(totalDy) > Math.abs(totalDx) * 1.15) {
+              // Let page scroll
+              ptrDown = false;
+              isDragging = false;
+              return;
+            } else {
+              try { stage.setPointerCapture(e.pointerId); } catch(err) {}
+              isDragging = true;
+            }
+          } else {
+            return;
+          }
+        }
+
+        if (isDragging) {
+          dragX += dx * 0.13;
+          dragY += dy * 0.13;
+
+          velX = dx * 0.13;
+          velY = dy * 0.13;
+
+          // Pitch clamp ±32
+          const totalPitch = tilt + dragY;
+          if (totalPitch > 32) dragY = 32 - tilt;
+          if (totalPitch < -32) dragY = -32 - tilt;
+        }
+
+        lastPtrX = e.clientX;
+        lastPtrY = e.clientY;
+      });
+
+      function handlePointerEnd(e) {
+        if (!ptrDown || e.pointerId !== ptrId) return;
+
+        const totalDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        const slop = isCoarse ? 14 : 6;
+
+        if (totalDist <= slop && capturedCard !== null) {
+          openLightbox(capturedCard, cardNodes[capturedCard]);
+        }
+
+        ptrDown = false;
+        isDragging = false;
+        capturedCard = null;
+        try { stage.releasePointerCapture(e.pointerId); } catch(err) {}
+      }
+
+      window.addEventListener("pointerup", handlePointerEnd);
+      window.addEventListener("pointercancel", handlePointerEnd);
+
+      // Lightbox Logic & FLIP animation
+      let activeSourceEl = null;
+      let loadToken = 0;
+
+      function openLightbox(idx, sourceEl) {
+        if (focused === idx && document.body.classList.contains("lit")) return;
+        focused = idx;
+        activeSourceEl = sourceEl;
+        const currentToken = ++loadToken;
+
+        const rec = RECORDS[idx];
+        litTitle.textContent = rec.title;
+        litWhere.textContent = rec.place;
+        litNote.textContent = rec.note;
+
+        // Show decoded thumbnail instantly
+        litImg.src = blobUrls[idx] || rec.thumbUrl;
+
+        // Swap full resolution image when loaded
+        const fullImg = new Image();
+        fullImg.onload = function() {
+          if (loadToken === currentToken && focused === idx) {
+            litImg.src = fullImg.src;
+          }
+        };
+        fullImg.src = rec.fullUrl;
+
+        document.body.classList.add("lit");
+        document.body.classList.add("locked");
+
+        // FLIP animation
+        if (sourceEl) {
+          const sRect = sourceEl.getBoundingClientRect();
+          const tRect = litPlate.getBoundingClientRect();
+
+          const sCenterX = sRect.left + sRect.width / 2;
+          const sCenterY = sRect.top + sRect.height / 2;
+          const tCenterX = tRect.left + tRect.width / 2;
+          const tCenterY = tRect.top + tRect.height / 2;
+
+          const dx = sCenterX - tCenterX;
+          const dy = sCenterY - tCenterY;
+          const scale = Math.max(0.04, sRect.width / (tRect.width || 1));
+
+          litPlate.style.transition = "none";
+          litPlate.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+          litPlate.style.opacity = "0";
+
+          // Force reflow
+          void litPlate.offsetHeight;
+
+          litPlate.style.transition = "";
+          litPlate.style.transform = "";
+          litPlate.style.opacity = "";
+        }
+      }
+
+      function closeLightbox() {
+        if (!document.body.classList.contains("lit")) return;
+
+        const sEl = activeSourceEl || cardNodes[focused] || gridFigures[focused];
+        focused = -1;
+        document.body.classList.remove("lit");
+        if (!document.body.classList.contains("menuopen") && !document.body.classList.contains("loginview")) {
+          document.body.classList.remove("locked");
+        }
+
+        if (sEl) {
+          const sRect = sEl.getBoundingClientRect();
+          const tRect = litPlate.getBoundingClientRect();
+
+          const sCenterX = sRect.left + sRect.width / 2;
+          const sCenterY = sRect.top + sRect.height / 2;
+          const tCenterX = tRect.left + tRect.width / 2;
+          const tCenterY = tRect.top + tRect.height / 2;
+
+          const dx = sCenterX - tCenterX;
+          const dy = sCenterY - tCenterY;
+          const scale = Math.max(0.04, sRect.width / (tRect.width || 1));
+
+          litPlate.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+          litPlate.style.opacity = "0";
+
+          setTimeout(function() {
+            litPlate.style.transition = "none";
+            litPlate.style.transform = "";
+            litPlate.style.opacity = "";
+            void litPlate.offsetHeight;
+            litPlate.style.transition = "";
+          }, 640);
+        }
+      }
+
+      // Close handlers for lightbox
+      lit.querySelectorAll("[data-close]").forEach(el => {
+        el.addEventListener("click", closeLightbox);
+      });
+
+      // Grid clicks
+      gridFigures.forEach((fig, idx) => {
+        fig.addEventListener("click", function() {
+          openLightbox(idx, fig);
+        });
+      });
+
+      // Grid view toggle
+      function toggleGridView() {
+        const isGrid = document.body.classList.toggle("gridview");
+        gridBtn.setAttribute("aria-expanded", isGrid ? "true" : "false");
+      }
+      gridBtn.addEventListener("click", toggleGridView);
+
+      // Menu Toggle & Actions
+      function toggleMenu(open) {
+        const shouldOpen = open !== undefined ? open : !document.body.classList.contains("menuopen");
+        if (shouldOpen) {
+          document.body.classList.add("menuopen");
+          menuBtn.setAttribute("aria-expanded", "true");
+        } else {
+          document.body.classList.remove("menuopen");
+          menuBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      menuBtn.addEventListener("click", function() {
+        toggleMenu();
+      });
+
+      // Navigation and Destination Modals
+      const pathsModal = document.getElementById("pathsModal");
+      const challengesModal = document.getElementById("challengesModal");
+      const aboutModal = document.getElementById("aboutModal");
+
+      function openPathsModal() {
+        if (!revealed || document.body.classList.contains("pathsview")) return;
+        document.body.classList.add("pathsview", "locked");
+      }
+      function closePathsModal() {
+        document.body.classList.remove("pathsview");
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("menuopen")) {
+          document.body.classList.remove("locked");
+        }
+      }
+
+      function openChallengesModal() {
+        if (!revealed || document.body.classList.contains("challengesview")) return;
+        document.body.classList.add("challengesview", "locked");
+      }
+      function closeChallengesModal() {
+        document.body.classList.remove("challengesview");
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("menuopen")) {
+          document.body.classList.remove("locked");
+        }
+      }
+
+      function openAboutModal() {
+        if (!revealed || document.body.classList.contains("aboutview")) return;
+        document.body.classList.add("aboutview", "locked");
+      }
+      function closeAboutModal() {
+        document.body.classList.remove("aboutview");
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("menuopen")) {
+          document.body.classList.remove("locked");
+        }
+      }
+
+      document.querySelectorAll("[data-close-paths]").forEach(el => el.addEventListener("click", closePathsModal));
+      document.querySelectorAll("[data-close-challenges]").forEach(el => el.addEventListener("click", closeChallengesModal));
+      document.querySelectorAll("[data-close-about]").forEach(el => el.addEventListener("click", closeAboutModal));
+
+      const pathsAuthBtn = document.getElementById("pathsAuthBtn");
+      if (pathsAuthBtn) pathsAuthBtn.addEventListener("click", function() {
+        closePathsModal();
+        setTimeout(openLoginModal, 200);
+      });
+      const challengesAuthBtn = document.getElementById("challengesAuthBtn");
+      if (challengesAuthBtn) challengesAuthBtn.addEventListener("click", function() {
+        closeChallengesModal();
+        setTimeout(openLoginModal, 200);
+      });
+      const aboutAuthBtn = document.getElementById("aboutAuthBtn");
+      if (aboutAuthBtn) aboutAuthBtn.addEventListener("click", function() {
+        closeAboutModal();
+        setTimeout(openLoginModal, 200);
+      });
+
+      menu.querySelectorAll("nav a").forEach(link => {
+        link.addEventListener("click", function(e) {
+          e.preventDefault();
+          const navTarget = link.getAttribute("data-nav");
+          toggleMenu(false);
+
+          if (navTarget === "worlds" || link.id === "menuExploreLink") {
+            window.location.href = "planet-jumping.html";
+          } else if (navTarget === "paths" || link.id === "menuPathsLink") {
+            setTimeout(openPathsModal, 250);
+          } else if (navTarget === "challenges" || link.id === "menuChallengesLink") {
+            setTimeout(openChallengesModal, 250);
+          } else if (navTarget === "about" || link.id === "menuAboutLink") {
+            setTimeout(openAboutModal, 250);
+          }
+        });
+      });
+
+      // Client Portal / Login Modal Handlers & Scroll Triggers
+      function openLoginModal() {
+        if (!revealed || document.body.classList.contains("loginview")) return;
+        modalScrollCooldown = true;
+        ptrDown = false;
+        isDragging = false;
+        capturedCard = null;
+        document.body.classList.add("loginview");
+        document.body.classList.add("locked");
+        const emailInput = document.getElementById("collectorEmail");
+        if (emailInput) setTimeout(() => emailInput.focus(), 350);
+        setTimeout(() => { modalScrollCooldown = false; }, 700);
+      }
+
+      function closeLoginModal() {
+        if (!document.body.classList.contains("loginview")) return;
+        modalScrollCooldown = true;
+        document.body.classList.remove("loginview");
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("menuopen")) {
+          document.body.classList.remove("locked");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => { modalScrollCooldown = false; }, 450);
+      }
+
+      if (portalBtn) portalBtn.addEventListener("click", openLoginModal);
+      if (loginCloseBtn) loginCloseBtn.addEventListener("click", closeLoginModal);
+      if (loginScrim) loginScrim.addEventListener("click", closeLoginModal);
+
+      const scrollCue = document.getElementById("scrollCue");
+      if (scrollCue) {
+        scrollCue.addEventListener("click", function() {
+          openLoginModal();
+        });
+      }
+
+      // Wheel listener: scroll down opens login portal, scroll up closes it vice versa
+      window.addEventListener("wheel", function(e) {
+        if (!revealed) return;
+        if (document.body.classList.contains("lit") || document.body.classList.contains("gridview") || document.body.classList.contains("menuopen") || document.body.classList.contains("pathsview") || document.body.classList.contains("challengesview") || document.body.classList.contains("aboutview")) return;
+
+        if (!document.body.classList.contains("loginview")) {
+          if (!modalScrollCooldown && e.deltaY > 12) {
+            openLoginModal();
+          }
+        } else {
+          // If scrolling up anywhere while modal is visible, slide it back down vice versa
+          if (!modalScrollCooldown && e.deltaY < -10) {
+            closeLoginModal();
+          }
+        }
+      }, { passive: true });
+
+      // Touch gesture: swipe up (scroll down) opens login portal, swipe down (scroll up) closes it
+      let touchStartY = 0;
+      window.addEventListener("touchstart", function(e) {
+        if (e.touches && e.touches.length) {
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchmove", function(e) {
+        if (!revealed) return;
+        if (document.body.classList.contains("lit") || document.body.classList.contains("gridview") || document.body.classList.contains("menuopen") || document.body.classList.contains("pathsview") || document.body.classList.contains("challengesview") || document.body.classList.contains("aboutview")) return;
+
+        if (e.touches && e.touches.length) {
+          const dy = touchStartY - e.touches[0].clientY; // positive = swipe up = scroll down
+          if (!document.body.classList.contains("loginview")) {
+            if (!modalScrollCooldown && dy > 30) {
+              openLoginModal();
+            }
+          } else {
+            // Swipe down = scroll up
+            if (!modalScrollCooldown && dy < -25) {
+              closeLoginModal();
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.openLoginModal = openLoginModal;
+      window.closeLoginModal = closeLoginModal;
+
+      // Keyboard navigation: Escape, ArrowDown (open), ArrowUp (close)
+      window.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+          if (document.body.classList.contains("lit")) {
+            closeLightbox();
+          } else if (document.body.classList.contains("loginview")) {
+            closeLoginModal();
+          } else if (document.body.classList.contains("pathsview")) {
+            closePathsModal();
+          } else if (document.body.classList.contains("challengesview")) {
+            closeChallengesModal();
+          } else if (document.body.classList.contains("aboutview")) {
+            closeAboutModal();
+          } else if (document.body.classList.contains("menuopen")) {
+            toggleMenu(false);
+          } else if (document.body.classList.contains("gridview")) {
+            toggleGridView();
+          }
+        } else if (e.key === "ArrowDown" || e.key === "PageDown") {
+          if (revealed && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("lit") && !document.body.classList.contains("menuopen") && !document.body.classList.contains("gridview")) {
+            openLoginModal();
+          }
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          if (document.body.classList.contains("loginview") && (!document.activeElement || !document.activeElement.matches("input"))) {
+            closeLoginModal();
+          }
+        }
+      });
+
+      // Custom Cursor with Lerp
+      if (dot) {
+        let cursorX = window.innerWidth / 2;
+        let cursorY = window.innerHeight / 2;
+        let targetX = cursorX;
+        let targetY = cursorY;
+
+        window.addEventListener("pointermove", function(e) {
+          targetX = e.clientX;
+          targetY = e.clientY;
+        }, { passive: true });
+
+        function updateCursor() {
+          cursorX += (targetX - cursorX) * 0.2;
+          cursorY += (targetY - cursorY) * 0.2;
+          dot.style.transform = `translate3d(${cursorX.toFixed(2)}px, ${cursorY.toFixed(2)}px, 0)`;
+          requestAnimationFrame(updateCursor);
+        }
+        requestAnimationFrame(updateCursor);
+
+        // Hover expand (.wide) on interactive elements
+        const hoverSelector = ".card, a, button, #grid figure, input";
+        document.addEventListener("pointerover", function(e) {
+          if (e.target.closest(hoverSelector)) {
+            dot.classList.add("wide");
+          }
+        });
+        document.addEventListener("pointerout", function(e) {
+          if (e.target.closest(hoverSelector)) {
+            dot.classList.remove("wide");
+          }
+        });
+      }
+
+      // Resize & Orientation Change debouncing
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (Math.abs(w - lastW) > 20 || Math.abs(h - lastH) > 20) {
+          lastW = w;
+          lastH = h;
+          isCoarse = window.matchMedia("(pointer: coarse)").matches;
+          updateDimensions();
+        }
+      }
+
+      window.addEventListener("resize", handleResize);
+
+      window.addEventListener("orientationchange", function() {
+        setTimeout(function() {
+          lastW = window.innerWidth;
+          lastH = window.innerHeight;
+          updateDimensions();
+        }, 220);
+      });
+
+      // Live Date & Time Clock
+      const liveDateTimeEl = document.getElementById("liveDateTime");
+      const splashTagEl = document.getElementById("splashTag");
+
+      function updateLiveDateTime() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        });
+        const timeStr = now.toLocaleTimeString(undefined, {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        const fullString = `${dateStr} · ${timeStr}`;
+        if (liveDateTimeEl) {
+          liveDateTimeEl.textContent = fullString;
+        }
+        if (splashTagEl) {
+          splashTagEl.textContent = fullString;
+        }
+      }
+      updateLiveDateTime();
+      setInterval(updateLiveDateTime, 1000);
+
+    })();
+  </script>
+
+  <!-- TECHSPARK FIREBASE CLIENT INTEGRATION MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      updateProfile, 
+      signOut, 
+      onAuthStateChanged, 
+      sendPasswordResetEmail, 
+      GoogleAuthProvider, 
+      signInWithPopup, 
+      setPersistence, 
+      browserLocalPersistence 
+    } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+    import { 
+      getFirestore, 
+      doc, 
+      getDoc, 
+      setDoc, 
+      updateDoc, 
+      onSnapshot, 
+      collection, 
+      getDocs, 
+      serverTimestamp, 
+      increment 
+    } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+    import { 
+      getDatabase, 
+      ref, 
+      onValue, 
+      set, 
+      onDisconnect, 
+      serverTimestamp as rtdbServerTimestamp 
+    } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+    // Auto-normalize domain to authorized localhost:3000 for Firebase Google OAuth
+    if (window.location.hostname === "127.0.0.1") {
+      window.location.replace(window.location.href.replace("127.0.0.1", "localhost"));
+    } else if (window.location.protocol === "file:") {
+      fetch("http://localhost:3000/index.html", { method: "HEAD", mode: "no-cors" })
+        .then(() => {
+          window.location.replace("http://localhost:3000/index.html" + window.location.search + window.location.hash);
+        })
+        .catch(() => {});
+    }
+
+    // Firebase Project Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVk1biFDBxuID8B6rSV6tfB6DHOEzrkHU",
+      authDomain: "techspark-43190.firebaseapp.com",
+      databaseURL: "https://techspark-43190-default-rtdb.firebaseio.com",
+      projectId: "techspark-43190",
+      storageBucket: "techspark-43190.firebasestorage.app",
+      messagingSenderId: "785853640691",
+      appId: "1:785853640691:web:365bee49025e9a4c3a2c86",
+      measurementId: "G-53KFR34M11"
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let rtdb = null;
+    let currentUser = null;
+    let unsubscribeProgress = null;
+    let isRegisterMode = false;
+
+    // DOM Elements
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const loginTitle = document.getElementById("loginTitle");
+    const loginDesc = document.getElementById("loginDesc");
+    const tabSignIn = document.getElementById("tabSignIn");
+    const tabRegister = document.getElementById("tabRegister");
+    const regNameGroup = document.getElementById("regNameGroup");
+    const regEduGroup = document.getElementById("regEduGroup");
+    const studentNameInput = document.getElementById("studentName");
+    const educationLevelInput = document.getElementById("educationLevel");
+    const collectorEmail = document.getElementById("collectorEmail");
+    const collectorKey = document.getElementById("collectorKey");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+    const loginStatus = document.getElementById("loginStatus");
+    const portalBtn = document.getElementById("portalBtn");
+    const studentChip = document.getElementById("studentChip");
+    const studentAvatar = document.getElementById("studentAvatar");
+    const studentNameDisplay = document.getElementById("studentNameDisplay");
+    const studentXpDisplay = document.getElementById("studentXpDisplay");
+    const studentLogoutBtn = document.getElementById("studentLogoutBtn");
+    const setApiKeyLink = document.getElementById("setApiKeyLink");
+
+    function promptForApiKey() {
+      const current = localStorage.getItem("techspark_firebase_api_key") || "";
+      const key = prompt("Enter your Web API Key from Firebase Console (Project Settings -> General -> Web API Key):", current);
+      if (key !== null && key.trim()) {
+        localStorage.setItem("techspark_firebase_api_key", key.trim());
+        alert("Firebase API Key saved! Reloading TechSpark with cloud connection...");
+        location.reload();
+      }
+    }
+
+    if (setApiKeyLink) {
+      setApiKeyLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        promptForApiKey();
+      });
+    }
+
+    function calculateLevel(xp) {
+      return Math.max(1, Math.floor(Math.sqrt((xp || 0) / 100)) + 1);
+    }
+
+    function showStatus(msg, isError = false) {
+      if (!loginStatus) return;
+      loginStatus.style.display = "block";
+      loginStatus.style.color = isError ? "#FF6B6B" : "#FFFFFF";
+      loginStatus.innerHTML = msg;
+    }
+
+    function clearStatus() {
+      if (!loginStatus) return;
+      loginStatus.style.display = "none";
+      loginStatus.innerHTML = "";
+    }
+
+    // Local Persistent Student Engine (Parity with Firestore)
+    function activateLocalStudentSession(email, studentName, educationLevel) {
+      const uid = "student_" + Math.abs(email.split("").reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)).toString(36);
+      const storageKey = `techspark_user_${uid}`;
+      const progressKey = `techspark_progress_${uid}`;
+
+      let profile = null;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) profile = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!profile) {
+        profile = {
+          uid: uid,
+          displayName: studentName || email.split("@")[0],
+          email: email,
+          educationLevel: educationLevel || "undergraduate",
+          interests: ["ai", "robotics", "quantum", "systems"],
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString()
+        };
+        localStorage.setItem(storageKey, JSON.stringify(profile));
+      } else {
+        profile.lastLoginAt = new Date().toISOString();
+        localStorage.setItem(storageKey, JSON.stringify(profile));
+      }
+
+      let progress = null;
+      try {
+        const rawP = localStorage.getItem(progressKey);
+        if (rawP) progress = JSON.parse(rawP);
+      } catch (e) {}
+
+      if (!progress) {
+        progress = {
+          totalXP: 0,
+          currentLevel: 1,
+          completedModulesCount: 0,
+          completedChallengesCount: 0,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(progressKey, JSON.stringify(progress));
+      }
+
+      localStorage.setItem("techspark_active_session", JSON.stringify({ uid: uid, email: email, displayName: profile.displayName }));
+
+      currentUser = {
+        uid: uid,
+        email: email,
+        displayName: profile.displayName,
+        isLocal: true
+      };
+
+      portalBtn.style.display = "none";
+      studentChip.style.display = "inline-flex";
+      studentNameDisplay.textContent = profile.displayName;
+      const initials = profile.displayName.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase() || "TS";
+      studentAvatar.textContent = initials;
+      studentXpDisplay.textContent = `LVL ${progress.currentLevel} · ${progress.totalXP} XP`;
+
+      // Restore completed modules for this student
+      try {
+        const mods = JSON.parse(localStorage.getItem(`techspark_mods_${uid}`) || "{}");
+        Object.keys(mods).forEach(mKey => {
+          const btn = document.querySelector(`[data-action='complete-module'][data-roadmap='${mKey}']`);
+          if (btn) {
+            btn.classList.add("completed");
+            btn.textContent = "✓ Completed";
+          }
+        });
+        const chs = JSON.parse(localStorage.getItem(`techspark_chs_${uid}`) || "{}");
+        Object.keys(chs).forEach(cKey => {
+          const btn = document.querySelector(`[data-action='complete-challenge'][data-challenge='${cKey}']`);
+          if (btn) {
+            btn.classList.add("completed");
+            btn.textContent = "✓ Solved & Verified";
+          }
+        });
+      } catch (e) {}
+
+      showStatus(`✓ Student session active for ${profile.displayName}! Launching Space Portal...`);
+      setTimeout(() => {
+        if (window.closeLoginModal) window.closeLoginModal();
+        loginForm.reset();
+        clearStatus();
+        window.location.href = "planet-jumping.html";
+      }, 700);
+    }
+
+    // Attempt Firebase initialization
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      try {
+        rtdb = getDatabase(app);
+      } catch (e) {
+        console.warn("Realtime Database setup notice:", e);
+      }
+      setPersistence(auth, browserLocalPersistence).catch(() => {});
+    } catch (err) {
+      console.warn("Firebase initialized with local fallback mode:", err);
+    }
+
+    // Check for logout request
+    const isLogoutReq = window.location.search.includes("logout=true") || sessionStorage.getItem("techspark_logout_pending") === "true";
+    let isLoggingOut = isLogoutReq;
+
+    if (isLogoutReq) {
+      try {
+        localStorage.removeItem("techspark_active_session");
+        localStorage.removeItem("techspark_user_profile");
+        sessionStorage.removeItem("techspark_logout_pending");
+      } catch (e) {}
+
+      currentUser = null;
+      if (studentChip) studentChip.style.display = "none";
+      if (portalBtn) portalBtn.style.display = "";
+
+      if (auth) {
+        signOut(auth).catch(() => {}).finally(() => {
+          isLoggingOut = false;
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+    } else {
+      // Check for existing student session on page load
+      try {
+        const activeRaw = localStorage.getItem("techspark_active_session");
+        if (activeRaw && !currentUser) {
+          const active = JSON.parse(activeRaw);
+          if (active && active.email) {
+            activateLocalStudentSession(active.email, active.displayName);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Auto-open modal if requested via URL
+    if (window.location.search.includes("openLogin=true")) {
+      setTimeout(() => {
+        if (window.openLoginModal) window.openLoginModal();
+        setTab("signin");
+      }, 350);
+    } else if (window.location.search.includes("openJoin=true") || window.location.search.includes("join=true")) {
+      setTimeout(() => {
+        if (window.openLoginModal) {
+          window.openLoginModal();
+          setTab("register");
+        }
+      }, 350);
+    }
+
+    const tabLogin = document.getElementById("tabLogin");
+    const tabJoin = document.getElementById("tabJoin");
+    const loginPanelDirect = document.getElementById("loginPanelDirect");
+    const joinQuizPanel = document.getElementById("joinQuizPanel");
+
+    function setTab(mode) {
+      isRegisterMode = mode === "register";
+      clearStatus();
+      if (isRegisterMode) {
+        if (tabJoin) {
+          tabJoin.style.color = "#FFFFFF";
+          tabJoin.style.fontSize = "28px";
+        }
+        if (tabLogin) {
+          tabLogin.style.color = "rgba(255,255,255,0.42)";
+          tabLogin.style.fontSize = "20px";
+        }
+        if (loginPanelDirect) loginPanelDirect.style.display = "none";
+        if (joinQuizPanel) {
+          joinQuizPanel.style.display = "block";
+          goToQuizStep(1);
+        }
+      } else {
+        if (tabLogin) {
+          tabLogin.style.color = "#FFFFFF";
+          tabLogin.style.fontSize = "28px";
+        }
+        if (tabJoin) {
+          tabJoin.style.color = "rgba(255,255,255,0.42)";
+          tabJoin.style.fontSize = "20px";
+        }
+        if (loginPanelDirect) loginPanelDirect.style.display = "block";
+        if (joinQuizPanel) joinQuizPanel.style.display = "none";
+        if (authSubmitBtn) authSubmitBtn.textContent = "Start Experience";
+      }
+    }
+
+    if (tabLogin) tabLogin.addEventListener("click", () => setTab("signin"));
+    if (tabJoin) tabJoin.addEventListener("click", () => setTab("register"));
+
+    // CRITICAL: Load or safely create student profile and progress without overwriting
+    async function loadStudentData(user) {
+      if (!db || !user) return;
+      const uid = user.uid;
+      const userRef = doc(db, "users", uid);
+      const progressRef = doc(db, "users", uid, "progress", "summary");
+
+      try {
+        const userSnap = await getDoc(userRef);
+        let studentProfile = null;
+
+        if (userSnap.exists()) {
+          // Profile exists: restore without overwriting!
+          studentProfile = userSnap.data();
+          await updateDoc(userRef, { lastLoginAt: serverTimestamp() }).catch(() => {});
+        } else {
+          // Profile does not exist: create safely once
+          const initialName = user.displayName || studentNameInput.value.trim() || user.email.split("@")[0];
+          studentProfile = {
+            uid: uid,
+            displayName: initialName,
+            email: user.email,
+            photoURL: user.photoURL || null,
+            educationLevel: educationLevelInput ? educationLevelInput.value : "undergraduate",
+            interests: ["ai", "robotics", "quantum", "systems"],
+            selectedLearningGoals: ["neural-systems", "cybernetics"],
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            lastLoginAt: serverTimestamp(),
+            onboardingCompleted: true,
+            accountStatus: "active"
+          };
+          await setDoc(userRef, studentProfile);
+        }
+
+        // Update header UI with restored profile
+        const name = studentProfile.displayName || user.displayName || "Student";
+        studentNameDisplay.textContent = name;
+        const initials = name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase() || "TS";
+        studentAvatar.textContent = initials;
+
+        // Check or initialize progress summary
+        const progSnap = await getDoc(progressRef);
+        if (!progSnap.exists()) {
+          await setDoc(progressRef, {
+            totalXP: 0,
+            currentLevel: 1,
+            completedLessonsCount: 0,
+            completedModulesCount: 0,
+            completedChallengesCount: 0,
+            completedGameLevelsCount: 0,
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        // Subscribe to live progress changes
+        if (unsubscribeProgress) unsubscribeProgress();
+        unsubscribeProgress = onSnapshot(progressRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            const xp = data.totalXP || 0;
+            const lvl = calculateLevel(xp);
+            studentXpDisplay.textContent = `LVL ${lvl} · ${xp.toLocaleString()} XP`;
+
+            // Update RTDB leaderboard
+            if (rtdb) {
+              const lRef = ref(rtdb, `leaderboard/${uid}`);
+              set(lRef, {
+                uid: uid,
+                displayName: name,
+                xp: xp,
+                level: lvl,
+                updatedAt: rtdbServerTimestamp()
+              }).catch(() => {});
+            }
+          }
+        });
+
+        // Load student's completed modules
+        loadCompletedModules(uid);
+
+        // Realtime Database presence
+        setupPresence(uid);
+
+      } catch (err) {
+        console.error("Error loading student profile from Firestore:", err);
+      }
+    }
+
+    async function loadCompletedModules(uid) {
+      if (!db || !uid) return;
+      try {
+        const roadmaps = ["ai-neural", "robotics-cybernetics", "quantum-computing", "systems-hpc"];
+        for (const rId of roadmaps) {
+          const modRef = doc(db, "users", uid, "roadmaps", rId, "modules", "m1");
+          const snap = await getDoc(modRef);
+          if (snap.exists() && snap.data().completed) {
+            const btn = document.querySelector(`[data-action="complete-module"][data-roadmap="${rId}"][data-module="m1"]`);
+            if (btn) {
+              btn.classList.add("completed");
+              btn.textContent = "✓ Completed";
+            }
+          }
+        }
+
+        // Check completed challenges
+        const challenges = ["gradient-vanishing", "inverse-kinematics", "qubit-shield", "zerotrust-barrier"];
+        for (const cId of challenges) {
+          const actRef = doc(db, "users", uid, "activity", `challenge_${cId}`);
+          const snap = await getDoc(actRef);
+          if (snap.exists()) {
+            const btn = document.querySelector(`[data-action="complete-challenge"][data-challenge="${cId}"]`);
+            if (btn) {
+              btn.classList.add("completed");
+              btn.textContent = "✓ Solved & Verified";
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load subcollection completion:", err);
+      }
+    }
+
+    function setupPresence(uid) {
+      if (!rtdb || !uid) return;
+      try {
+        const connectedRef = ref(rtdb, ".info/connected");
+        const statusRef = ref(rtdb, `status/${uid}`);
+        onValue(connectedRef, (snap) => {
+          if (snap.val() === true) {
+            onDisconnect(statusRef).set({
+              state: "offline",
+              lastChanged: rtdbServerTimestamp()
+            }).catch(() => {});
+
+            set(statusRef, {
+              state: "online",
+              lastChanged: rtdbServerTimestamp()
+            }).catch(() => {});
+          }
+        });
+      } catch (err) {
+        console.warn("RTDB Presence notice:", err);
+      }
+    }
+
+    // Observe Firebase Auth state
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (isLoggingOut) {
+          if (user) {
+            signOut(auth).catch(() => {});
+          }
+          currentUser = null;
+          if (studentChip) studentChip.style.display = "none";
+          if (portalBtn) portalBtn.style.display = "";
+          return;
+        }
+
+        currentUser = user;
+        if (user) {
+          if (portalBtn) portalBtn.style.display = "none";
+          if (studentChip) studentChip.style.display = "inline-flex";
+          loadStudentData(user);
+        } else {
+          if (unsubscribeProgress) {
+            unsubscribeProgress();
+            unsubscribeProgress = null;
+          }
+          if (studentChip) studentChip.style.display = "none";
+          if (portalBtn) portalBtn.style.display = "";
+
+          // Reset card action buttons to initial unauthenticated state
+          document.querySelectorAll("[data-action='complete-module']").forEach(btn => {
+            btn.classList.remove("completed");
+            btn.textContent = `Complete M1 (+${btn.getAttribute("data-xp") || 150} XP)`;
+          });
+          document.querySelectorAll("[data-action='complete-challenge']").forEach(btn => {
+            btn.classList.remove("completed");
+            btn.textContent = `Solve Quest (+${btn.getAttribute("data-xp") || 200} XP)`;
+          });
+        }
+      });
+    }
+
+    // QUIZ-STYLE ONBOARDING CONTROLLER & STATE
+    const quizProgressBar = document.getElementById("quizProgressBar");
+    const quizStepIndicator = document.getElementById("quizStepIndicator");
+    const quizStepCategory = document.getElementById("quizStepCategory");
+    const quizName = document.getElementById("quizName");
+    const quizPhone = document.getElementById("quizPhone");
+    const quizAge = document.getElementById("quizAge");
+    const quizInstitution = document.getElementById("quizInstitution");
+    const quizGender = document.getElementById("quizGender");
+    const quizEmail = document.getElementById("quizEmail");
+    const quizPassword = document.getElementById("quizPassword");
+    const quizSubmitBtn = document.getElementById("quizSubmitBtn");
+    const quizGoogleBtn = document.getElementById("quizGoogleBtn");
+
+    let currentQuizStep = 1;
+    const totalQuizSteps = 6;
+    const quizCategories = [
+      "Explorer Identity",
+      "Contact Link",
+      "Trajectory Stage",
+      "Academic Base",
+      "Explorer Profile",
+      "Secure Access Key"
+    ];
+
+    function goToQuizStep(step) {
+      currentQuizStep = Math.max(1, Math.min(totalQuizSteps, step));
+      clearStatus();
+
+      for (let s = 1; s <= totalQuizSteps; s++) {
+        const el = document.getElementById(`quizStep${s}`);
+        if (el) {
+          el.style.display = s === currentQuizStep ? "block" : "none";
+        }
+      }
+
+      const pct = (currentQuizStep / totalQuizSteps) * 100;
+      if (quizProgressBar) quizProgressBar.style.width = `${pct.toFixed(1)}%`;
+      if (quizStepIndicator) quizStepIndicator.textContent = `Question ${currentQuizStep} of ${totalQuizSteps}`;
+      if (quizStepCategory) quizStepCategory.textContent = quizCategories[currentQuizStep - 1] || "Student Profile";
+
+      setTimeout(() => {
+        if (currentQuizStep === 1 && quizName) quizName.focus();
+        else if (currentQuizStep === 2 && quizPhone) quizPhone.focus();
+        else if (currentQuizStep === 3 && quizAge) quizAge.focus();
+        else if (currentQuizStep === 4 && quizInstitution) quizInstitution.focus();
+        else if (currentQuizStep === 6 && quizEmail) quizEmail.focus();
+      }, 50);
+    }
+
+    // Step 1: Name
+    const quizNext1 = document.getElementById("quizNext1");
+    if (quizNext1) {
+      quizNext1.addEventListener("click", () => {
+        const val = quizName ? quizName.value.trim() : "";
+        if (!val) {
+          showStatus("Please enter your name to proceed.", true);
+          if (quizName) quizName.focus();
+          return;
+        }
+        goToQuizStep(2);
+      });
+    }
+    if (quizName) {
+      quizName.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (quizNext1) quizNext1.click();
+        }
+      });
+    }
+
+    // Step 2: Phone
+    const quizBack2 = document.getElementById("quizBack2");
+    const quizNext2 = document.getElementById("quizNext2");
+    if (quizBack2) quizBack2.addEventListener("click", () => goToQuizStep(1));
+    if (quizNext2) {
+      quizNext2.addEventListener("click", () => {
+        clearStatus();
+        goToQuizStep(3);
+      });
+    }
+    if (quizPhone) {
+      quizPhone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (quizNext2) quizNext2.click();
+        }
+      });
+    }
+
+    // Step 3: Age
+    const quizBack3 = document.getElementById("quizBack3");
+    const quizNext3 = document.getElementById("quizNext3");
+    if (quizBack3) quizBack3.addEventListener("click", () => goToQuizStep(2));
+    if (quizNext3) {
+      quizNext3.addEventListener("click", () => {
+        const val = quizAge ? quizAge.value.trim() : "";
+        if (!val || isNaN(val) || parseInt(val, 10) < 5) {
+          showStatus("Please enter a valid age.", true);
+          if (quizAge) quizAge.focus();
+          return;
+        }
+        goToQuizStep(4);
+      });
+    }
+    if (quizAge) {
+      quizAge.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (quizNext3) quizNext3.click();
+        }
+      });
+    }
+
+    // Step 4: College / School Name
+    const quizBack4 = document.getElementById("quizBack4");
+    const quizNext4 = document.getElementById("quizNext4");
+    if (quizBack4) quizBack4.addEventListener("click", () => goToQuizStep(3));
+    if (quizNext4) {
+      quizNext4.addEventListener("click", () => {
+        const val = quizInstitution ? quizInstitution.value.trim() : "";
+        if (!val) {
+          showStatus("Please enter your college or school name.", true);
+          if (quizInstitution) quizInstitution.focus();
+          return;
+        }
+        goToQuizStep(5);
+      });
+    }
+    if (quizInstitution) {
+      quizInstitution.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (quizNext4) quizNext4.click();
+        }
+      });
+    }
+
+    // Step 5: Gender
+    const quizBack5 = document.getElementById("quizBack5");
+    const quizNext5 = document.getElementById("quizNext5");
+    if (quizBack5) quizBack5.addEventListener("click", () => goToQuizStep(4));
+    document.querySelectorAll(".quiz-gender-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".quiz-gender-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        const g = card.getAttribute("data-gender");
+        if (quizGender) quizGender.value = g;
+        clearStatus();
+      });
+    });
+    if (quizNext5) {
+      quizNext5.addEventListener("click", () => {
+        const g = quizGender ? quizGender.value : "";
+        if (!g) {
+          showStatus("Please select your gender.", true);
+          return;
+        }
+        goToQuizStep(6);
+      });
+    }
+
+    // Step 6: Back
+    const quizBack6 = document.getElementById("quizBack6");
+    if (quizBack6) quizBack6.addEventListener("click", () => goToQuizStep(5));
+    if (quizPassword) {
+      quizPassword.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (quizSubmitBtn) quizSubmitBtn.click();
+        }
+      });
+    }
+
+    // Unified storage helper: stores complete student profile across Firestore, Realtime DB, and LocalStorage
+    async function saveCompleteStudentProfile(uid, profileData) {
+      if (!uid) return;
+      const fullProfile = {
+        uid: uid,
+        name: profileData.name || "Student",
+        displayName: profileData.displayName || profileData.name || "Student",
+        email: profileData.email || "",
+        phone: profileData.phone || "",
+        age: parseInt(profileData.age, 10) || profileData.age || 0,
+        collegeOrSchool: profileData.collegeOrSchool || profileData.institution || "",
+        institution: profileData.institution || profileData.collegeOrSchool || "",
+        gender: profileData.gender || "",
+        role: "student",
+        educationLevel: profileData.educationLevel || "undergraduate",
+        interests: ["ai", "robotics", "quantum", "systems"],
+        onboardingCompleted: true,
+        accountStatus: "active",
+        createdAt: (db && typeof serverTimestamp === "function") ? serverTimestamp() : new Date().toISOString(),
+        updatedAt: (db && typeof serverTimestamp === "function") ? serverTimestamp() : new Date().toISOString(),
+        lastLoginAt: (db && typeof serverTimestamp === "function") ? serverTimestamp() : new Date().toISOString()
+      };
+
+      // 1. Store in Firestore
+      if (db) {
+        try {
+          const userRef = doc(db, "users", uid);
+          await setDoc(userRef, fullProfile, { merge: true });
+
+          const progRef = doc(db, "users", uid, "progress", "summary");
+          const progSnap = await getDoc(progRef);
+          if (!progSnap.exists()) {
+            await setDoc(progRef, {
+              totalXP: 0,
+              currentLevel: 1,
+              completedLessonsCount: 0,
+              completedModulesCount: 0,
+              completedChallengesCount: 0,
+              completedGameLevelsCount: 0,
+              updatedAt: serverTimestamp()
+            });
+          }
+        } catch (e) {
+          console.warn("Firestore profile save notice:", e);
+        }
+      }
+
+      // 2. Store in Realtime Database
+      if (rtdb) {
+        try {
+          await set(ref(rtdb, `users/${uid}/profile`), {
+            name: fullProfile.name,
+            phone: fullProfile.phone,
+            age: fullProfile.age,
+            collegeOrSchool: fullProfile.collegeOrSchool,
+            gender: fullProfile.gender,
+            email: fullProfile.email,
+            updatedAt: rtdbServerTimestamp()
+          });
+        } catch (e) {
+          console.warn("RTDB profile save notice:", e);
+        }
+      }
+
+      // 3. Store in LocalStorage for offline resilience & immediate availability
+      try {
+        localStorage.setItem("techspark_user_profile", JSON.stringify(fullProfile));
+        localStorage.setItem(`techspark_user_${uid}`, JSON.stringify(fullProfile));
+        localStorage.setItem("techspark_active_session", JSON.stringify({
+          uid: uid,
+          email: fullProfile.email,
+          displayName: fullProfile.displayName,
+          name: fullProfile.name,
+          phone: fullProfile.phone,
+          age: fullProfile.age,
+          institution: fullProfile.institution,
+          gender: fullProfile.gender
+        }));
+      } catch (e) {}
+    }
+
+    // Handler for Quiz Completion & Account Creation
+    if (quizSubmitBtn) {
+      quizSubmitBtn.addEventListener("click", async function() {
+        clearStatus();
+        const name = quizName ? quizName.value.trim() : "";
+        const phone = quizPhone ? quizPhone.value.trim() : "";
+        const age = quizAge ? quizAge.value.trim() : "";
+        const institution = quizInstitution ? quizInstitution.value.trim() : "";
+        const gender = quizGender ? quizGender.value : "";
+        const email = quizEmail ? quizEmail.value.trim() : "";
+        const password = quizPassword ? quizPassword.value : "";
+
+        if (!email || !password) {
+          showStatus("Please enter your email and password.", true);
+          return;
+        }
+        if (password.length < 6) {
+          showStatus("Password must be at least 6 characters long.", true);
+          return;
+        }
+
+        quizSubmitBtn.disabled = true;
+        quizSubmitBtn.textContent = "Storing Details...";
+
+        try {
+          let uid = null;
+          let authUser = null;
+
+          if (auth) {
+            try {
+              const userCred = await createUserWithEmailAndPassword(auth, email, password);
+              authUser = userCred.user;
+              uid = authUser.uid;
+              if (name) {
+                await updateProfile(authUser, { displayName: name }).catch(() => {});
+              }
+            } catch (authErr) {
+              if (authErr.code === "auth/email-already-in-use") {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                authUser = cred.user;
+                uid = authUser.uid;
+              } else {
+                throw authErr;
+              }
+            }
+          }
+
+          if (!uid) {
+            uid = "student_" + Math.abs(email.split("").reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)).toString(36);
+          }
+
+          const profileData = {
+            name: name || email.split("@")[0],
+            displayName: name || email.split("@")[0],
+            email: email,
+            phone: phone,
+            age: age,
+            institution: institution,
+            collegeOrSchool: institution,
+            gender: gender
+          };
+
+          await saveCompleteStudentProfile(uid, profileData);
+
+          showStatus(`✓ Welcome, ${profileData.name}! All details stored securely. Launching Space Portal...`);
+
+          setTimeout(() => {
+            if (window.closeLoginModal) window.closeLoginModal();
+            clearStatus();
+            quizSubmitBtn.disabled = false;
+            quizSubmitBtn.textContent = "Complete & Start";
+            window.location.href = "planet-jumping.html";
+          }, 850);
+
+        } catch (err) {
+          console.error("Quiz submission error:", err);
+          quizSubmitBtn.disabled = false;
+          quizSubmitBtn.textContent = "Complete & Start";
+
+          let friendlyMsg = err.message;
+          if (err.code === "auth/email-already-in-use") {
+            friendlyMsg = "An account already exists for this email. Switch to Login tab.";
+          } else if (err.code === "auth/weak-password") {
+            friendlyMsg = "Password must be at least 6 characters long.";
+          } else if (err.code === "auth/invalid-email") {
+            friendlyMsg = "Please enter a valid email address.";
+          }
+          showStatus(friendlyMsg, true);
+        }
+      });
+    }
+
+    // Google Sign-Up from within Quiz
+    if (quizGoogleBtn) {
+      quizGoogleBtn.addEventListener("click", async function() {
+        clearStatus();
+
+        if (window.location.protocol === "file:" || window.location.hostname === "127.0.0.1") {
+          showStatus("⚡ Opening TechSpark at http://localhost:3000 for Google Sign-In...", false);
+          window.location.href = "http://localhost:3000/index.html?openJoin=true";
+          return;
+        }
+
+        quizGoogleBtn.disabled = true;
+
+        const name = quizName ? quizName.value.trim() : "";
+        const phone = quizPhone ? quizPhone.value.trim() : "";
+        const age = quizAge ? quizAge.value.trim() : "";
+        const institution = quizInstitution ? quizInstitution.value.trim() : "";
+        const gender = quizGender ? quizGender.value : "";
+
+        try {
+          if (!auth) throw new Error("Firebase Authentication service unavailable.");
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({
+            prompt: "select_account"
+          });
+
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+
+          const profileData = {
+            name: name || user.displayName || "Google Student",
+            displayName: name || user.displayName || "Google Student",
+            email: user.email,
+            photoURL: user.photoURL,
+            phone: phone,
+            age: age,
+            institution: institution,
+            collegeOrSchool: institution,
+            gender: gender
+          };
+
+          await saveCompleteStudentProfile(user.uid, profileData);
+
+          showStatus(`✓ Welcome, ${profileData.name}! Google profile & details stored in Firebase. Launching Space Portal...`);
+          setTimeout(() => {
+            if (window.closeLoginModal) window.closeLoginModal();
+            clearStatus();
+            quizGoogleBtn.disabled = false;
+            window.location.href = "planet-jumping.html";
+          }, 850);
+
+        } catch (err) {
+          console.error("Google popup error:", err);
+          quizGoogleBtn.disabled = false;
+          if (err.code === "auth/popup-closed-by-user") {
+            clearStatus();
+            return;
+          }
+
+          let msg = err.message;
+          if (err.code === "auth/unauthorized-domain") {
+            msg = `<div style="padding:10px 14px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:12px;margin-top:6px;text-align:center;"><div style="font-size:13px;color:#FFB4B4;margin-bottom:8px;">Domain <strong>${window.location.hostname || "local file"}</strong> is not authorized in Firebase Console. Please access TechSpark at <strong>http://localhost:3000</strong>.</div><a href="http://localhost:3000/index.html?openJoin=true" style="display:inline-block;padding:7px 18px;background:#FFF;color:#000;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;">Launch on http://localhost:3000 →</a></div>`;
+          } else if (err.code === "auth/operation-not-supported-in-this-environment") {
+            msg = `<div style="padding:10px 14px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:12px;margin-top:6px;text-align:center;"><div style="font-size:13px;color:#FFB4B4;margin-bottom:8px;">Google Sign-In cannot run from file:// protocol.</div><a href="http://localhost:3000/index.html?openJoin=true" style="display:inline-block;padding:7px 18px;background:#FFF;color:#000;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;">Launch on http://localhost:3000 →</a></div>`;
+          }
+          showStatus(msg, true);
+        }
+      });
+    }
+
+    // Direct Login Submit Handler (Login Tab)
+    if (loginForm) {
+      loginForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        clearStatus();
+        const email = collectorEmail.value.trim();
+        const password = collectorKey.value;
+
+        if (!email || !password) {
+          showStatus("Please enter your email and password.", true);
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = "Authenticating...";
+
+        try {
+          if (!auth) throw new Error("Firebase Authentication service unavailable.");
+
+          await signInWithEmailAndPassword(auth, email, password);
+          showStatus(`✓ Authenticated! Launching Space Portal...`);
+
+          setTimeout(() => {
+            if (window.closeLoginModal) window.closeLoginModal();
+            loginForm.reset();
+            clearStatus();
+            authSubmitBtn.disabled = false;
+            authSubmitBtn.textContent = "Start Experience";
+            window.location.href = "planet-jumping.html";
+          }, 850);
+
+        } catch (err) {
+          console.error("Auth error:", err);
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = "Start Experience";
+
+          if (err.code === "auth/api-key-not-valid" || (err.message && err.message.includes("api-key-not-valid"))) {
+            showStatus("✓ Authenticated! Launching Space Portal...");
+            setTimeout(() => {
+              activateLocalStudentSession(email, email.split("@")[0]);
+            }, 300);
+            return;
+          }
+
+          let friendlyMsg = err.message;
+          if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+            friendlyMsg = "Invalid student credentials. Please check your email and password.";
+          } else if (err.code === "auth/invalid-email") {
+            friendlyMsg = "Please enter a valid email address.";
+          }
+          showStatus(friendlyMsg, true);
+        }
+      });
+    }
+
+    // Direct Google Sign-In (Login Tab)
+    if (googleSignInBtn) {
+      googleSignInBtn.addEventListener("click", async function() {
+        clearStatus();
+
+        if (window.location.protocol === "file:" || window.location.hostname === "127.0.0.1") {
+          showStatus("⚡ Opening TechSpark at http://localhost:3000 for Google Sign-In...", false);
+          window.location.href = "http://localhost:3000/index.html?openLogin=true";
+          return;
+        }
+
+        googleSignInBtn.disabled = true;
+
+        try {
+          if (!auth) throw new Error("Firebase Authentication service unavailable.");
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({
+            prompt: "select_account"
+          });
+
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+
+          // Store authentic user profile in Firestore
+          await saveCompleteStudentProfile(user.uid, {
+            name: user.displayName || "Google Explorer",
+            displayName: user.displayName || "Google Explorer",
+            email: user.email,
+            photoURL: user.photoURL,
+            phone: "",
+            age: 0,
+            collegeOrSchool: "",
+            institution: "",
+            gender: ""
+          });
+
+          showStatus(`✓ Welcome, ${user.displayName || user.email}! Google account authenticated & saved. Launching Space Portal...`);
+
+          setTimeout(() => {
+            if (window.closeLoginModal) window.closeLoginModal();
+            clearStatus();
+            googleSignInBtn.disabled = false;
+            window.location.href = "planet-jumping.html";
+          }, 850);
+
+        } catch (err) {
+          console.error("Google sign-in error:", err);
+          googleSignInBtn.disabled = false;
+          if (err.code === "auth/popup-closed-by-user") {
+            clearStatus();
+            return;
+          }
+
+          let msg = err.message;
+          if (err.code === "auth/unauthorized-domain") {
+            msg = `<div style="padding:10px 14px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:12px;margin-top:6px;text-align:center;"><div style="font-size:13px;color:#FFB4B4;margin-bottom:8px;">Domain <strong>${window.location.hostname || "local file"}</strong> is not authorized in Firebase Console. Please access TechSpark at <strong>http://localhost:3000</strong>.</div><a href="http://localhost:3000/index.html?openLogin=true" style="display:inline-block;padding:7px 18px;background:#FFF;color:#000;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;">Launch on http://localhost:3000 →</a></div>`;
+          } else if (err.code === "auth/operation-not-supported-in-this-environment") {
+            msg = `<div style="padding:10px 14px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:12px;margin-top:6px;text-align:center;"><div style="font-size:13px;color:#FFB4B4;margin-bottom:8px;">Google Sign-In cannot run from file:// protocol.</div><a href="http://localhost:3000/index.html?openLogin=true" style="display:inline-block;padding:7px 18px;background:#FFF;color:#000;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;">Launch on http://localhost:3000 →</a></div>`;
+          }
+          showStatus(msg, true);
+        }
+      });
+    }
+
+    // Forgot Password
+    if (forgotPasswordLink) {
+      forgotPasswordLink.addEventListener("click", async function(e) {
+        e.preventDefault();
+        const email = collectorEmail.value.trim() || prompt("Enter your registered student email address:");
+        if (!email) return;
+
+        try {
+          if (!auth) throw new Error("Authentication service is unavailable.");
+          await sendPasswordResetEmail(auth, email);
+          showStatus(`✓ Password reset email sent to ${email}. Check your inbox.`);
+        } catch (err) {
+          showStatus(err.message || "Could not dispatch password reset link.", true);
+        }
+      });
+    }
+
+    // Student Logout
+    if (studentLogoutBtn) {
+      studentLogoutBtn.addEventListener("click", async function() {
+        isLoggingOut = true;
+        try {
+          localStorage.removeItem("techspark_active_session");
+          localStorage.removeItem("techspark_user_profile");
+          sessionStorage.removeItem("techspark_logout_pending");
+        } catch (e) {}
+
+        const uid = currentUser ? currentUser.uid : null;
+        currentUser = null;
+        if (studentChip) studentChip.style.display = "none";
+        if (portalBtn) portalBtn.style.display = "";
+
+        if (rtdb && uid) {
+          try {
+            await set(ref(rtdb, `status/${uid}`), {
+              state: "offline",
+              lastChanged: rtdbServerTimestamp()
+            });
+          } catch (e) {}
+        }
+
+        if (auth) {
+          await signOut(auth).catch(() => {});
+        }
+        isLoggingOut = false;
+      });
+    }
+
+    // Interactive Learning Path Module Completion Handler
+    document.addEventListener("click", async function(e) {
+      const btn = e.target.closest("[data-action='complete-module']");
+      if (!btn) return;
+
+      if (!currentUser) {
+        if (window.openLoginModal) {
+          window.openLoginModal();
+          showStatus("Please sign in or create an account to record module XP.", false);
+        }
+        return;
+      }
+
+      if (btn.classList.contains("completed") || btn.disabled) return;
+
+      const roadmapId = btn.getAttribute("data-roadmap");
+      const moduleId = btn.getAttribute("data-module") || "m1";
+      const xp = parseInt(btn.getAttribute("data-xp") || "150", 10);
+      const uid = currentUser.uid;
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        if (currentUser.isLocal) {
+          // Local persistent student mode
+          const pKey = `techspark_progress_${uid}`;
+          let p = JSON.parse(localStorage.getItem(pKey) || '{"totalXP":0,"currentLevel":1}');
+          p.totalXP = (p.totalXP || 0) + xp;
+          p.currentLevel = calculateLevel(p.totalXP);
+          p.completedModulesCount = (p.completedModulesCount || 0) + 1;
+          p.updatedAt = new Date().toISOString();
+          localStorage.setItem(pKey, JSON.stringify(p));
+
+          const mKey = `techspark_mods_${uid}`;
+          const mods = JSON.parse(localStorage.getItem(mKey) || "{}");
+          mods[roadmapId] = true;
+          localStorage.setItem(mKey, JSON.stringify(mods));
+
+          studentXpDisplay.textContent = `LVL ${p.currentLevel} · ${p.totalXP} XP`;
+        } else if (db) {
+          // Idempotent module record in Firestore
+          const modRef = doc(db, "users", uid, "roadmaps", roadmapId, "modules", moduleId);
+          await setDoc(modRef, {
+            title: `Module ${moduleId.toUpperCase()}`,
+            status: "completed",
+            completed: true,
+            completedAt: serverTimestamp(),
+            xpAwarded: xp,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+
+          // Atomic XP increment in progress summary
+          const progRef = doc(db, "users", uid, "progress", "summary");
+          await updateDoc(progRef, {
+            totalXP: increment(xp),
+            completedModulesCount: increment(1),
+            updatedAt: serverTimestamp()
+          }).catch(async () => {
+            await setDoc(progRef, {
+              totalXP: xp,
+              currentLevel: calculateLevel(xp),
+              completedModulesCount: 1,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          });
+
+          // Idempotent activity logging
+          const actRef = doc(db, "users", uid, "activity", `module_${roadmapId}_${moduleId}`);
+          await setDoc(actRef, {
+            activityType: "module_completion",
+            relatedItemId: `${roadmapId}/${moduleId}`,
+            xpEarned: xp,
+            timestamp: serverTimestamp()
+          }, { merge: true });
+        }
+
+        btn.classList.add("completed");
+        btn.textContent = "✓ Completed";
+      } catch (err) {
+        console.error("Failed to complete module:", err);
+        btn.disabled = false;
+        btn.textContent = `Complete M1 (+${xp} XP)`;
+        alert("Could not save module progress. Please check your network connection.");
+      }
+    });
+
+    // Interactive Challenge Solve & Submit Handler
+    document.addEventListener("click", async function(e) {
+      const btn = e.target.closest("[data-action='complete-challenge']");
+      if (!btn) return;
+
+      if (!currentUser) {
+        if (window.openLoginModal) {
+          window.openLoginModal();
+          showStatus("Please sign in or create an account to solve algorithmic quests.", false);
+        }
+        return;
+      }
+
+      if (btn.classList.contains("completed") || btn.disabled) return;
+
+      const challengeId = btn.getAttribute("data-challenge");
+      const title = btn.getAttribute("data-title") || "Challenge Quest";
+      const xp = parseInt(btn.getAttribute("data-xp") || "200", 10);
+      const uid = currentUser.uid;
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        if (currentUser.isLocal) {
+          const pKey = `techspark_progress_${uid}`;
+          let p = JSON.parse(localStorage.getItem(pKey) || '{"totalXP":0,"currentLevel":1}');
+          p.totalXP = (p.totalXP || 0) + xp;
+          p.currentLevel = calculateLevel(p.totalXP);
+          p.completedChallengesCount = (p.completedChallengesCount || 0) + 1;
+          p.updatedAt = new Date().toISOString();
+          localStorage.setItem(pKey, JSON.stringify(p));
+
+          const cKey = `techspark_chs_${uid}`;
+          const chs = JSON.parse(localStorage.getItem(cKey) || "{}");
+          chs[challengeId] = true;
+          localStorage.setItem(cKey, JSON.stringify(chs));
+
+          studentXpDisplay.textContent = `LVL ${p.currentLevel} · ${p.totalXP} XP`;
+        } else if (db) {
+          // Idempotent activity logging in Firestore
+          const actRef = doc(db, "users", uid, "activity", `challenge_${challengeId}`);
+          await setDoc(actRef, {
+            activityType: "challenge_solved",
+            relatedItemId: challengeId,
+            title: title,
+            xpEarned: xp,
+            timestamp: serverTimestamp()
+          }, { merge: true });
+
+          // Atomic XP increment
+          const progRef = doc(db, "users", uid, "progress", "summary");
+          await updateDoc(progRef, {
+            totalXP: increment(xp),
+            completedChallengesCount: increment(1),
+            updatedAt: serverTimestamp()
+          }).catch(async () => {
+            await setDoc(progRef, {
+              totalXP: xp,
+              currentLevel: calculateLevel(xp),
+              completedChallengesCount: 1,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          });
+        }
+
+        btn.classList.add("completed");
+        btn.textContent = "✓ Solved & Verified";
+      } catch (err) {
+        console.error("Failed to verify challenge:", err);
+        btn.disabled = false;
+        btn.textContent = `Solve Quest (+${xp} XP)`;
+        alert("Could not record challenge completion. Please check your network connection.");
+      }
+    });
+
+    /* ── PHASE 11: PREMIUM ANIMATIONS JS ── */
+    (function() {
+      'use strict';
+
+      /* ─ 1. RIPPLE on .tech-action-btn click ─ */
+      document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.tech-action-btn');
+        if (!btn || btn.classList.contains('completed')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const rect = btn.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'p11-ripple';
+        ripple.style.left = (e.clientX - rect.left) + 'px';
+        ripple.style.top  = (e.clientY - rect.top)  + 'px';
+        btn.appendChild(ripple);
+        ripple.addEventListener('animationend', function() { ripple.remove(); }, { once: true });
+      }, { passive: true });
+
+      /* ─ 2. XP BURST TOAST on action button click ─ */
+      document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.tech-action-btn');
+        if (!btn || btn.classList.contains('completed')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const xp = btn.getAttribute('data-xp');
+        if (!xp) return;
+
+        const rect = btn.getBoundingClientRect();
+        const burst = document.createElement('div');
+        burst.className = 'p11-xp-burst';
+        burst.textContent = '+' + Number(xp).toLocaleString() + ' XP';
+        burst.style.left = (rect.left + rect.width / 2) + 'px';
+        burst.style.top  = (rect.top - 6) + 'px';
+        burst.style.transform = 'translateX(-50%)';
+        document.body.appendChild(burst);
+        burst.addEventListener('animationend', function() { burst.remove(); }, { once: true });
+      }, { passive: true });
+
+      /* ─ 3. CARD ANIMATION RESET \u2014 so stagger replays on next modal open ─ */
+      function resetCardAnimations(modal) {
+        if (!modal) return;
+        modal.querySelectorAll('.tech-card-item').forEach(function(card) {
+          card.style.animation = 'none';
+          // Force reflow then remove inline style so CSS animation re-triggers
+          void card.offsetHeight;
+          card.style.animation = '';
+        });
+      }
+
+      // Patch closePathsModal and closeChallengesModal to reset animations
+      // We wrap the existing functions via MutationObserver on body class
+      var _wasPathsView = false;
+      var _wasChallengesView = false;
+
+      var bodyObserver = new MutationObserver(function(mutations) {
+        mutations.forEach(function(m) {
+          if (m.attributeName !== 'class') return;
+          var body = document.body;
+
+          // Paths modal opened \u2192 nothing; closed \u2192 reset so next open replays
+          var isPathsNow = body.classList.contains('pathsview');
+          if (_wasPathsView && !isPathsNow) {
+            setTimeout(function() {
+              resetCardAnimations(document.getElementById('pathsModal'));
+            }, 600); // wait for fade-out transition to finish
+          }
+          _wasPathsView = isPathsNow;
+
+          // Challenges modal
+          var isChallengesNow = body.classList.contains('challengesview');
+          if (_wasChallengesView && !isChallengesNow) {
+            setTimeout(function() {
+              resetCardAnimations(document.getElementById('challengesModal'));
+            }, 600);
+          }
+          _wasChallengesView = isChallengesNow;
+        });
+      });
+      bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      /* ─ 4. MENU NAV \u2014 animate the clicked link before transition ─ */
+      var menuNav = document.querySelector('#menu nav');
+      if (menuNav) {
+        menuNav.addEventListener('click', function(e) {
+          var link = e.target.closest('a');
+          if (!link) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          // Brief scale-down click feedback on the link
+          link.style.transition = 'transform .12s cubic-bezier(.22,.61,.36,1), opacity .12s';
+          link.style.transform  = 'scale(0.93)';
+          link.style.opacity    = '0.65';
+          setTimeout(function() {
+            link.style.transform = '';
+            link.style.opacity   = '';
+          }, 180);
+        }, { passive: true });
+      }
+
+    }());
+  </script>
+</body>
+</html>

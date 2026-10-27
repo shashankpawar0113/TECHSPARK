@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TechSpark Pro — Comprehensive PRD & TRD Engineering Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+      @bottom-right {
+        content: counter(page);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 9pt;
+        color: #718096;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #1a202c;
+      background: #ffffff;
+      line-height: 1.55;
+      font-size: 10.5pt;
+    }
+
+    .page {
+      page-break-after: always;
+      position: relative;
+      min-height: 250mm;
+    }
+
+    .page:last-child {
+      page-break-after: avoid;
+    }
+
+    /* COVER PAGE */
+    .cover-page {
+      background: linear-gradient(145deg, #07090e 0%, #0e131f 60%, #151d30 100%);
+      color: #ffffff;
+      padding: 35mm 20mm 25mm;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260mm;
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cover-logo-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .cover-brand-title {
+      font-size: 26pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .cover-brand-title span {
+      color: #38bdf8;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 35mm;
+      width: fit-content;
+    }
+
+    .cover-main-title {
+      font-size: 32pt;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 14px 0 10px;
+      letter-spacing: -0.03em;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #94a3b8;
+      font-weight: 400;
+      max-width: 520px;
+      line-height: 1.5;
+      margin-bottom: 30mm;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .meta-box h4 {
+      margin: 0 0 4px;
+      font-size: 8.5pt;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .meta-box p {
+      margin: 0;
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    /* HEADINGS & TEXT */
+    h1, h2, h3, h4 {
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 20pt;
+      font-weight: 800;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 6px;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 14pt;
+      font-weight: 700;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: #0284c7;
+      border-radius: 2px;
+    }
+
+    h3 {
+      font-size: 11.5pt;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    p {
+      margin: 0 0 10px;
+      color: #334155;
+      text-align: justify;
+    }
+
+    /* CALLOUT BOXES */
+    .callout {
+      background: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 14px 0;
+      font-size: 9.5pt;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* TABLES */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 9pt;
+    }
+
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* FEATURE CARDS */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .feature-card h4 {
+      margin: 0 0 5px;
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 8.8pt;
+      color: #475569;
+    }
+
+    /* CODE & MATH */
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      margin: 10px 0 14px;
+    }
+
+    .highlight-stat {
+      display: inline-block;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    /* PILL BADGE */
+    .tag {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: COVER -->
+  <div class="page cover-page">
+    <div class="cover-top">
+      <svg class="cover-logo-icon" viewBox="0 0 37 36" fill="none">
+        <path d="M0 12.7136C0 5.69207 5.7075 0 12.748 0C13.1835 0 13.5366 0.35209 13.5366 0.786411V34.92C13.5366 35.5165 13.0517 36 12.4537 36H1.08293C0.484843 36 0 35.5165 0 34.92V12.7136Z" fill="#38bdf8"/>
+        <path d="M29.4195 0C20.5479 0 13.3561 7.1724 13.3561 16.02L36.0976 16.02C36.4963 16.02 36.8195 15.6976 36.8195 15.3L36.8195 0.698508C36.8195 0.312733 36.5059 0 36.1191 0L29.4195 0Z" fill="#ffffff"/>
+        <path d="M16.0634 19.62C16.0634 19.0235 16.5483 18.54 17.1463 18.54H26.0428C26.2932 18.54 26.5359 18.6265 26.7295 18.7849L36.6038 26.8604C36.8546 27.0655 37 27.372 37 27.6955V34.92C37 35.5165 36.5152 36 35.9171 36H24.0049C19.6189 36 16.0634 32.4541 16.0634 28.08V19.62Z" fill="#38bdf8"/>
+      </svg>
+      <h2 class="cover-brand-title">Tech<span>spark</span> Pro</h2>
+    </div>
+
+    <div>
+      <div class="cover-badge">Engineering & Architecture Specification</div>
+      <h1 class="cover-main-title">Product & Technical Requirements Document</h1>
+      <p class="cover-subtitle">
+        A unified architecture blueprint detailing the 3D cinematic canvas engine, interactive learning roadmap system, idempotent gamification ledger, and real-time student state machines.
+      </p>
+    </div>
+
+    <div class="cover-meta-grid">
+      <div class="meta-box">
+        <h4>Author & Platform</h4>
+        <p>TechSpark Core Engineering</p>
+      </div>
+      <div class="meta-box">
+        <h4>Version & Release</h4>
+        <p>Release 2.4 (Production)</p>
+      </div>
+      <div class="meta-box">
+        <h4>Date & Verification</h4>
+        <p>October 2026 · Automated QA Passed</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: PRD PART 1 -->
+  <div class="page" style="padding-top: 10px;">
+    <h1>Part I: Product Requirements Document (PRD)</h1>
+
+    <h2>1. Executive Summary & Product Vision</h2>
+    <p>
+      <strong>TechSpark Pro</strong> is an immersive gamified STEM learning platform architected to eliminate the friction, passive fatigue, and disjointed learning paths endemic to modern online education. By combining a <strong>canvas-driven 3D cosmic exploration portal ("Planet Jumping")</strong> with structured <strong>interactive technical roadmaps</strong>, verified hands-on coding sandboxes, dynamic XP leveling, and real-time competitive leaderboards, TechSpark transforms STEM discovery into an active, rewarding voyage.
+    </p>
+
+    <div class="callout">
+      <span class="callout-title">Core Value Proposition</span>
+      Empowering students and aspiring engineers to master complex fields—including Artificial Intelligence, Autonomous Robotics, Quantum Computing, and High-Performance Systems—through hands-on verification, granular prerequisite visual trees, and cinematic feedback loops.
+    </div>
+
+    <h2>2. Problem Statement & Strategic Market Need</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Traditional EdTech Pain Point</th>
+          <th>TechSpark Pro Architectural Solution</th>
+          <th>Impact Metric</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Passive Video Consumption:</strong> Pre-recorded videos yield an average course completion rate of under 7%.</td>
+          <td><strong>Active Experimentation:</strong> Visual roadmap progression linked directly to verified coding challenges.</td>
+          <td>Target &gt;42% course completion rate across cohorts.</td>
+        </tr>
+        <tr>
+          <td><strong>Cognitive Intimidation:</strong> Frontier computer science concepts feel overwhelming without context.</td>
+          <td><strong>Micro-Module Mastery:</strong> Granular prerequisite graphs with instant feedback and XP reward milestones.</td>
+          <td>&gt;65% first-attempt challenge success rate.</td>
+        </tr>
+        <tr>
+          <td><strong>Disjointed Syllabi:</strong> Students lack visibility into where foundational skills connect to real systems.</td>
+          <td><strong>Interactive Roadmap Graph:</strong> Hierarchical visualization of prerequisites, dependencies, and capstones.</td>
+          <td>Clear learning trajectory visibility for 100% of modules.</td>
+        </tr>
+        <tr>
+          <td><strong>Stagnant UI/UX:</strong> Dull, corporate portals reduce emotional engagement and retention.</td>
+          <td><strong>Cinematic 3D Portal:</strong> Hardware-accelerated canvas aperture with interactive planetary hyperspace travel.</td>
+          <td>Consistent 60 FPS rendering and high user engagement.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Target User Personas</h2>
+    <div class="grid-cards">
+      <div class="feature-card">
+        <h4>The Aspiring AI Engineer (Alex, 20)</h4>
+        <p><strong>Goal:</strong> Transition from high-level Python libraries to deep understanding of tensor math, transformers, and GPU kernels.<br>
+        <strong>TechSpark Workflow:</strong> Progresses through the Neural Systems roadmap, verifying knowledge on interactive coding modules.</p>
+      </div>
+      <div class="feature-card">
+        <h4>The Hands-on Builder (Priya, 17)</h4>
+        <p><strong>Goal:</strong> Learn embedded robotics, sensor fusion, and ROS 2 through practical hardware milestones.<br>
+        <strong>TechSpark Workflow:</strong> Completes autonomous cybernetics challenges and tracks verified skill badges.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: PRD PART 2 -->
+  <div class="page" style="padding-top: 10px;">
+    <h2>4. Core Feature Specifications</h2>
+
+    <div class="grid-cards">
+      <div class="feature-card">
+        <h4>1. 3D Space Portal ("Planet Jumping")</h4>
+        <p>Full-viewport pseudo-3D canvas portal rendering real-time camera tilt inertia, smooth hyperspace warp transitions between <strong>Mars</strong>, <strong>Earth</strong>, and <strong>Venus</strong>, zero-oscillation surface freezing, and dedicated frosted-glass back navigation pills.</p>
+      </div>
+      <div class="feature-card">
+        <h4>2. Interactive Learning Roadmaps</h4>
+        <p>Dedicated full-screen modal viewer accessible directly within the platform. Displays comprehensive, project-driven visual knowledge trees with prerequisite nodes, skill benchmarks, and integrated practice.</p>
+      </div>
+      <div class="feature-card">
+        <h4>3. Progression & Gamification Ledger</h4>
+        <p>Automated level formula mapping total XP to mastery tiers. Guaranteed non-reset profile invariants and idempotent ledger keys prevent duplicate reward exploits or progress loss upon re-entry.</p>
+      </div>
+      <div class="feature-card">
+        <h4>4. Live Leaderboard & Presence Engine</h4>
+        <p>Real-time distributed student presence and global rankings powered by low-latency database listeners with automatic disconnection cleanup hooks.</p>
+      </div>
+    </div>
+
+    <h2>5. Interactive Learning Roadmap Specifications</h2>
+    <p>
+      The roadmap engine provides students with an in-depth view of how technical skills relate and build upon one another. By visualizing prerequisites, milestones, and capstone requirements, learners avoid dead-ends and maintain momentum.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Learning Track</th>
+          <th>Curriculum Depth</th>
+          <th>Prerequisite Topics</th>
+          <th>Capstone Deliverable</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Neural Systems & LLMs</strong></td>
+          <td>12 Modules · 4 Capstones</td>
+          <td>Linear Algebra, Calculus, Tensor Operations</td>
+          <td>Custom Transformer Attention Kernel</td>
+        </tr>
+        <tr>
+          <td><strong>Autonomous Cybernetics</strong></td>
+          <td>10 Modules · 3 Capstones</td>
+          <td>Embedded C++, Microcontrollers, Kinematics</td>
+          <td>Real-time SLAM & Obstacle Avoidance</td>
+        </tr>
+        <tr>
+          <td><strong>Quantum Computing</strong></td>
+          <td>8 Modules · 2 Capstones</td>
+          <td>Complex Vector Spaces, Probability, Qiskit</td>
+          <td>Variational Quantum Eigensolver (VQE)</td>
+        </tr>
+        <tr>
+          <td><strong>High-Performance Compute</strong></td>
+          <td>14 Modules · 4 Capstones</td>
+          <td>Computer Architecture, Rust, CUDA</td>
+          <td>Distributed Low-Latency Data Pipeline</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6. Non-Functional Requirements (NFRs)</h2>
+    <ul>
+      <li><strong>Rendering Latency:</strong> Canvas 2D projection and animation loops strictly budgeted at &lt;16.6ms per frame (60 FPS).</li>
+      <li><strong>Initial Page Load:</strong> First Contentful Paint (FCP) under 750ms; interactive portal experience ready under 2.5s.</li>
+      <li><strong>Data Integrity:</strong> Idempotent module completion ledger prevents concurrent reward duplication.</li>
+      <li><strong>Device Scalability:</strong> Fluid responsiveness from 360px mobile viewports to 4K ultra-wide monitors.</li>
+    </ul>
+  </div>
+
+  <!-- PAGE 4: TRD PART 1 -->
+  <div class="page" style="padding-top: 10px;">
+    <h1>Part II: Technical Requirements Document (TRD)</h1>
+
+    <h2>1. System Architecture Overview</h2>
+    <p>
+      TechSpark Pro utilizes a lightweight, modern web stack requiring zero heavy framework compilation. The architecture is split between high-performance client rendering and real-time cloud data backends.
+    </p>
+
+    <pre>
++-----------------------------------------------------------------------------+
+|                            TechSpark Client Layer                           |
+|                                                                             |
+|  +------------------------+  +------------------------+  +----------------+ |
+|  | Canvas 3D Aperture     |  | Navigation HUD Engine  |  | Roadmap Viewer | |
+|  | - Ray Projection       |  | - Sticky Sliding Pill  |  | - In-App Modal | |
+|  | - Smooth Hyperspace    |  | - Bidirectional Loops  |  | - Sandboxed UI | |
+|  +-----------+------------+  +-----------+------------+  +--------+-------+ |
+|              |                           |                        |         |
+|              v                           v                        v         |
+|  +------------------------------------------------------------------------+ |
+|  |                    Session & State Coordination Engine                 | |
+|  |              - LocalStorage Hydration   - Idempotency Ledger           | |
+|  +-----------------------------------+------------------------------------+ |
++--------------------------------------|--------------------------------------+
+                                       |
+                                       v
++-----------------------------------------------------------------------------+
+|                          Cloud Backend & BaaS Layer                         |
+|                                                                             |
+|   +--------------------+     +---------------------+    +-----------------+ |
+|   | Firebase Auth      |     | Cloud Firestore     |    | Realtime DB     | |
+|   | - Token Handling   |     | - User Profiles     |    | - Global Ranks  | |
+|   | - Persistent UID   |     | - Module Ledgers    |    | - Presence Hook | |
+|   +--------------------+     +---------------------+    +-----------------+ |
++-----------------------------------------------------------------------------+
+    </pre>
+
+    <h2>2. Pseudo-3D Perspective Projection Pipeline</h2>
+    <p>
+      The central portal window on <code>planet-jumping.html</code> generates interactive perspective tilting via trigonometric matrix transformations on a 2D HTML5 canvas.
+    </p>
+    <ul>
+      <li><strong>Focal Length Constant:</strong> <code>F = 850px</code></li>
+      <li><strong>Camera Rotation Easing:</strong>
+        <pre>
+targetY = (pointerX / windowWidth - 0.5) * 37.4;  // Yaw
+targetX = (pointerY / windowHeight - 0.5) * -33.0; // Pitch
+rotX += (targetX - rotX) * min(1, dt * 0.009);
+rotY += (targetY - rotY) * min(1, dt * 0.009);
+        </pre>
+      </li>
+      <li><strong>Point Projection Formula:</strong>
+        <pre>
+const p = focal / (focal + z);
+const screenX = centerX + xx * p;
+const screenY = centerY + yy * p;
+        </pre>
+      </li>
+    </ul>
+  </div>
+
+  <!-- PAGE 5: TRD PART 2 -->
+  <div class="page" style="padding-top: 10px;">
+    <h2>3. Planetary Travel State Machine</h2>
+    <p>
+      Planetary transitions support seamless bidirectional hyperspace voyages across <strong>Mars</strong>, <strong>Earth</strong>, and <strong>Venus</strong> with zero visual flicker or loop resetting:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Current Planet</th>
+          <th>Forward Target (`travel()`)</th>
+          <th>Forward Asset</th>
+          <th>Reverse Target (`travelBack()`)</th>
+          <th>Reverse Asset</th>
+          <th>Landing Surface Behavior</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mars</strong></td>
+          <td>Earth</td>
+          <td><code>to-earth.mp4</code></td>
+          <td>Venus</td>
+          <td><code>to-venus-hd.mp4</code></td>
+          <td>Continuous live video background (<code>mars-bg.mp4</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Earth</strong></td>
+          <td>Venus</td>
+          <td><code>to-venus-hd.mp4</code></td>
+          <td>Mars</td>
+          <td><code>to-mars-hd.mp4</code></td>
+          <td>High-res arrival frame frozen to scene canvas.</td>
+        </tr>
+        <tr>
+          <td><strong>Venus</strong></td>
+          <td>Mars</td>
+          <td><code>to-mars-hd.mp4</code></td>
+          <td>Earth</td>
+          <td><code>to-earth.mp4</code></td>
+          <td>High-res arrival frame frozen to scene canvas.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Persistence Model & Security Invariants</h2>
+
+    <h3>4.1 Zero-Overwrite Profile Invariant</h3>
+    <pre>
+// Hydrate existing student state without overwriting progress
+const userSnap = await getDoc(userRef);
+if (userSnap.exists()) {
+  studentProfile = userSnap.data();
+  await updateDoc(userRef, { lastLoginAt: serverTimestamp() });
+} else {
+  // First-time registration initialization only
+  studentProfile = { ...defaultSchema, createdAt: serverTimestamp() };
+  await setDoc(userRef, studentProfile);
+}
+    </pre>
+
+    <h3>4.2 Idempotent XP Ledger</h3>
+    <pre>
+const ledgerKey = `${uid}_${roadmapId}_${moduleId}`;
+if (activityLedger.has(ledgerKey)) {
+  return { awarded: 0, duplicatePrevented: true }; // No duplicate XP
+}
+activityLedger.add(ledgerKey);
+studentXP += xpReward;
+    </pre>
+
+    <h2>5. Quality Assurance & Automated Test Results</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Test Suite Module</th>
+          <th>Verification Scope</th>
+          <th>Engine Assertion</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Level Math Engine</td>
+          <td>Level Progression Mapping</td>
+          <td>Formula strictly maps XP milestones (0=L1, 500=L2, 1400=L3)</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+        <tr>
+          <td>Never-Reset Invariant</td>
+          <td>Profile State Persistence</td>
+          <td>Existing student data is preserved across sessions</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+        <tr>
+          <td>Idempotent Rewards</td>
+          <td>Duplicate Click Protection</td>
+          <td>Repeated clicks grant 0 duplicate XP</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+        <tr>
+          <td>Account Isolation</td>
+          <td>Multi-tenant Boundary</td>
+          <td>Cross-user access denied by auth invariants</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+        <tr>
+          <td>Presence Lifecycle</td>
+          <td>Real-time Connectivity</td>
+          <td>Online status and onDisconnect hook register correctly</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+        <tr>
+          <td>Asset Integrity</td>
+          <td>HD Media Validation</td>
+          <td>All planetary approach videos exist in local file system</td>
+          <td><span class="tag">PASS</span> Verified</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

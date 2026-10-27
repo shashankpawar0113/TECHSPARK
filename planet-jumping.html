@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Planet Jumping — Immersive Space Portal</title>
+  <style>
+    @font-face {
+      font-family: 'SF Pro';
+      font-weight: 400;
+      src: local('SF Pro Text'), local('SF Pro'), local('SFProText-Regular');
+    }
+    @font-face {
+      font-family: 'SF Pro';
+      font-weight: 700;
+      src: local('SF Pro Display Bold'), local('SF Pro Bold'), local('SFProDisplay-Bold');
+    }
+    @font-face {
+      font-family: 'SF Pro Thin';
+      font-weight: 100;
+      src: local('SF Pro Display Thin'), local('SF Pro Thin'), local('SFProDisplay-Thin');
+    }
+    @font-face {
+      font-family: 'Aalto';
+      font-weight: 400;
+      src: local('Aalto'), local('Arial Narrow');
+    }
+
+    :root {
+      font-family: 'SF Pro', Arial, sans-serif;
+      color: #fff;
+      background: #090807;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0908;
+    }
+
+    html, body, button, a, .portal {
+      cursor: none !important;
+    }
+
+    .experience {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      overflow: hidden;
+      background: #0a0908;
+    }
+
+    .backgrounds, .background, .shade, .transition-layer, .transition-layer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .background {
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity .8s ease;
+    }
+
+    .background.is-visible {
+      opacity: 1;
+    }
+
+    .shade {
+      z-index: 1;
+      background: linear-gradient(to bottom, transparent 52%, rgba(0,0,0,.88) 100%);
+      pointer-events: none;
+    }
+
+    .chrome {
+      position: absolute;
+      z-index: 4;
+      transition: opacity .45s ease, filter .45s ease;
+    }
+
+    .experience.is-transitioning .chrome {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* HEADER */
+    .header {
+      left: clamp(18px, 1.95vw, 28px);
+      right: clamp(18px, 1.95vw, 28px);
+      top: clamp(18px, 3.1vh, 28px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 42px;
+      padding: 4px 5px;
+      border: 1px solid rgba(255, 255, 255, .45);
+      background: rgba(255, 255, 255, .1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      user-select: none;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 999px;
+      background: #fff;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+      transition: transform .3s cubic-bezier(.22, 1, .36, 1),
+                  width .3s cubic-bezier(.22, 1, .36, 1),
+                  opacity .2s ease;
+    }
+
+    .nav.is-initialized .nav-indicator {
+      opacity: 1;
+    }
+
+    .nav a {
+      position: relative;
+      z-index: 2;
+      color: rgba(255, 255, 255, .85);
+      text-decoration: none;
+      padding: 8px 19px;
+      border-radius: 999px;
+      line-height: 1;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .22s ease;
+      cursor: pointer;
+    }
+
+    .nav a:hover {
+      color: #fff;
+    }
+
+    .nav a.is-highlighted {
+      color: #000 !important;
+    }
+
+    .nav:not(.is-initialized) a.active {
+      background: #fff;
+      color: #000;
+    }
+
+    .menu {
+      height: 42px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .menu:hover {
+      background: rgba(255, 255, 255, .9);
+    }
+
+    /* SIDEBAR */
+    .planet-list {
+      left: clamp(18px, 1.95vw, 28px);
+      top: 50%;
+      transform: translateY(-43%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 16px;
+    }
+
+    .planet-item {
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+      color: rgba(255, 255, 255, .55);
+      transition: color .3s ease;
+    }
+
+    .planet-item.active {
+      font-size: 18px;
+      font-weight: 700;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .planet-item.active:before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* PORTAL */
+    .portal-wrap {
+      left: 50%;
+      top: 50%;
+      width: min(320px, 31vw);
+      transform: translate(-50%, -50%);
+      perspective: none;
+    }
+
+    .portal-heading {
+      display: none !important;
+    }
+
+    .portal {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 320/350;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 90px;
+      background: transparent;
+      cursor: pointer;
+      box-shadow: none;
+      transform: none !important;
+      outline: none;
+    }
+
+    .portal video, .portal img {
+      visibility: hidden;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .portal-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* BACK NAVIGATION */
+    .nav-back {
+      position: absolute;
+      z-index: 10;
+      left: clamp(18px, 1.95vw, 28px);
+      bottom: clamp(24px, 3.5vh, 40px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 18px 0 14px;
+      border: 1px solid rgba(255, 255, 255, .35);
+      background: rgba(255, 255, 255, .1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 999px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background .25s ease, border-color .25s ease, transform .25s ease, opacity .45s ease, filter .45s ease;
+      user-select: none;
+      outline: none;
+    }
+
+    .nav-back:hover {
+      background: rgba(255, 255, 255, .22);
+      border-color: rgba(255, 255, 255, .7);
+      transform: translateX(-3px);
+    }
+
+    .nav-back .back-arrow {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      transition: transform .25s ease;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .nav-back:hover .back-arrow {
+      transform: translateX(-3px);
+    }
+
+    .nav-back .back-label {
+      line-height: 1;
+      opacity: .9;
+    }
+
+    body:not(.intro-ready) .nav-back {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-ready .nav-back {
+      animation: reveal-back .9s cubic-bezier(.22, 1, .36, 1) .7s both;
+    }
+
+    .experience.is-transitioning .nav-back {
+      opacity: 0.35;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    .experience.is-reversing .scene-canvas,
+    .experience.is-reversing .backgrounds {
+      animation: scene-zoom-out 1.1s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+
+    @keyframes scene-zoom-out {
+      0%   { transform: scale(1); filter: brightness(1) blur(0); }
+      100% { transform: scale(0.88); filter: brightness(0.65) blur(5px); }
+    }
+
+    /* CONTENT */
+    .planet-content {
+      left: clamp(28px, 4vw, 58px);
+      right: clamp(28px, 4vw, 58px);
+      bottom: clamp(24px, 3.5vh, 40px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .planet-content h1 {
+      font-family: 'Aalto', 'Arial Narrow', sans-serif;
+      font-size: clamp(52px, 6.8vw, 96px);
+      font-weight: 400;
+      line-height: .88;
+      margin: 0;
+      letter-spacing: .03em;
+      opacity: 0;
+      text-align: right;
+    }
+
+    .planet-content dl {
+      display: none !important;
+    }
+
+    .fact dt {
+      font-weight: 700;
+    }
+
+    .fact dd {
+      margin: 0;
+    }
+
+    /* MISC */
+    .transition-layer {
+      display: none;
+    }
+
+    .scene-canvas {
+      display: none;
+    }
+
+    .loading {
+      position: absolute;
+      z-index: 12;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      opacity: 0;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: opacity .2s;
+    }
+
+    .experience.is-loading .loading {
+      opacity: .8;
+    }
+
+    .experience.is-transitioning .header,
+    .experience.is-transitioning .planet-list {
+      opacity: 1;
+      filter: none;
+      pointer-events: auto;
+    }
+
+    .experience.is-transitioning .shade {
+      opacity: 1;
+    }
+
+    .experience.is-committing .background {
+      transition: none !important;
+    }
+
+    /* IN-WEBSITE ROADMAP MODAL */
+    .roadmap-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2.4vw, 28px);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity .35s cubic-bezier(.16, 1, .3, 1), visibility .35s ease;
+    }
+
+    .roadmap-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    body.roadmap-modal-open,
+    body.roadmap-modal-open * {
+      cursor: default !important;
+    }
+
+    body.roadmap-modal-open button,
+    body.roadmap-modal-open a,
+    body.roadmap-modal-open .roadmap-close-btn,
+    body.roadmap-modal-open .roadmap-scrim {
+      cursor: pointer !important;
+    }
+
+    body.roadmap-modal-open .custom-cursor {
+      display: none !important;
+    }
+
+    .roadmap-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 4, 8, .78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      cursor: pointer !important;
+    }
+
+    .roadmap-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      max-width: 1540px;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      background: #0d0f17;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+      transform: scale(.96) translateY(12px);
+      transition: transform .38s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .roadmap-modal.is-open .roadmap-container {
+      transform: scale(1) translateY(0);
+    }
+
+    .roadmap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 20px;
+      background: #131622;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .roadmap-title-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .roadmap-logo-icon {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .roadmap-titles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .roadmap-brand em {
+      font-style: normal;
+      color: rgba(255, 255, 255, .6);
+    }
+
+    .roadmap-divider {
+      color: rgba(255, 255, 255, .25);
+    }
+
+    .roadmap-main-title {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .roadmap-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 220, 130, .12);
+      border: 1px solid rgba(0, 220, 130, .3);
+      color: #00dc82;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00dc82;
+      box-shadow: 0 0 8px #00dc82;
+      animation: pulse-dot 1.8s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.75); }
+    }
+
+    .roadmap-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roadmap-close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #fff;
+      border: 0;
+      color: #000;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer !important;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+    }
+
+    .roadmap-close-btn:hover {
+      background: rgba(255, 255, 255, .92);
+      transform: scale(1.04);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    }
+
+    .roadmap-frame-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #0a0b10;
+      overflow: hidden;
+    }
+
+    .roadmap-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0a0b10;
+      color: rgba(255, 255, 255, .75);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .02em;
+      transition: opacity .35s ease, visibility .35s ease;
+      z-index: 2;
+    }
+
+    .roadmap-loader.is-loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .roadmap-spinner {
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid rgba(255, 255, 255, .15);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .roadmap-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0a0b10;
+    }
+
+    /* PRELOADER */
+    .preloader {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .preloader video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preloader-shade {
+      position: absolute;
+      inset: auto 0 0;
+      height: 35%;
+      background: linear-gradient(to bottom, transparent, #000);
+    }
+
+    .preloader.is-background {
+      z-index: 0;
+    }
+
+    .preloader.is-background .preloader-shade {
+      opacity: 0;
+    }
+
+    .floating-logo {
+      position: fixed;
+      z-index: 22;
+      left: 50%;
+      top: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+      transform: translate(-50%, -50%);
+      will-change: left, top, transform;
+      transition: left 2s cubic-bezier(.16, 1, .3, 1),
+                  top 2s cubic-bezier(.16, 1, .3, 1),
+                  transform 2s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .floating-logo img {
+      width: 52px;
+      height: 50px;
+      display: block;
+      flex-shrink: 0;
+      transition: width 2s cubic-bezier(.16, 1, .3, 1),
+                  height 2s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .floating-logo .logo-text {
+      font-family: 'SF Pro', Arial, sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      line-height: 1;
+      white-space: nowrap;
+      transition: font-size 2s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .floating-logo .logo-text em {
+      font-style: italic;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .floating-logo.is-docked {
+      left: clamp(18px, 1.95vw, 28px);
+      top: clamp(18px, 3.1vh, 28px);
+      transform: none;
+    }
+
+    .floating-logo.is-docked img {
+      width: 32px;
+      height: 31px;
+    }
+
+    .floating-logo.is-docked .logo-text {
+      font-size: 19px;
+    }
+
+    .floating-logo.is-settled {
+      z-index: 5;
+    }
+
+    .preloader-count {
+      position: fixed;
+      z-index: 22;
+      left: 50%;
+      bottom: clamp(22px, 3.1vh, 28px);
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      transform: translateX(-50%);
+      font-family: 'SF Pro', Arial, sans-serif;
+      line-height: 1;
+    }
+
+    .preloader-count > span:first-child {
+      font-family: 'SF Pro Thin', 'SF Pro', Arial, sans-serif;
+      font-size: 64px;
+      font-weight: 100;
+    }
+
+    .preloader-count .percent {
+      font-size: 24px;
+      padding-bottom: 4px;
+    }
+
+    .preloader-count.is-leaving {
+      animation: preload-count-out .75s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    @keyframes preload-count-out {
+      to {
+        opacity: 0;
+        filter: blur(7px);
+        transform: translate(-50%, -34px);
+      }
+    }
+
+    body:not(.preload-complete) .custom-cursor {
+      opacity: 0 !important;
+    }
+
+    /* CUSTOM CURSOR */
+    .custom-cursor {
+      display: block;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+
+    .custom-cursor.is-visible {
+      opacity: 1;
+    }
+
+    .cursor-dot, .cursor-orbit {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-dot {
+      width: 12px;
+      height: 12px;
+      background: #fff;
+    }
+
+    .cursor-orbit {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #fff;
+      background: rgba(255, 255, 255, .4);
+      transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .custom-cursor.is-enter .cursor-orbit {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+
+    .cursor-label {
+      position: absolute;
+      top: 26px;
+      left: 0;
+      transform: translateX(-50%) translateY(-4px);
+      font: 16px/1.2 'SF Pro', Arial, sans-serif;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity .2s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .custom-cursor.is-enter .cursor-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ENTRANCE / SWITCH ANIMATIONS */
+    body:not(.intro-ready) .header,
+    body:not(.intro-ready) .planet-list,
+    body:not(.intro-ready) .planet-content h1,
+    body:not(.intro-ready) .planet-content .fact {
+      opacity: 0;
+    }
+
+    .intro-ready .header {
+      animation: reveal-down .9s cubic-bezier(.22, 1, .36, 1) .1s both;
+    }
+
+    .intro-ready .planet-list {
+      animation: reveal-side .9s cubic-bezier(.22, 1, .36, 1) .65s both;
+    }
+
+    .content-revealing h1 {
+      animation: title-rise 1.05s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .content-revealing .fact {
+      animation: fact-rise .72s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .content-revealing .fact:nth-child(1) { animation-delay: .52s; }
+    .content-revealing .fact:nth-child(2) { animation-delay: .68s; }
+    .content-revealing .fact:nth-child(3) { animation-delay: .84s; }
+    .content-revealing .fact:nth-child(4) { animation-delay: 1s; }
+
+    .mask-revealing .portal-heading {
+      animation: portal-caption .85s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .planet-list.is-switching .planet-item {
+      animation: menu-row .58s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .planet-list.is-switching .planet-item:nth-child(1) { animation-delay: .03s; }
+    .planet-list.is-switching .planet-item:nth-child(2) { animation-delay: .08s; }
+    .planet-list.is-switching .planet-item:nth-child(3) { animation-delay: .13s; }
+
+    .planet-list.is-switching .planet-item.active:before {
+      animation: active-dot .55s cubic-bezier(.22, 1, .36, 1) .18s both;
+    }
+
+    @keyframes reveal-down {
+      from { opacity: 0; filter: blur(8px); transform: translateY(-18px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+
+    @keyframes reveal-side {
+      from { opacity: 0; filter: blur(8px); transform: translate(-20px, -43%); }
+      to   { opacity: 1; filter: blur(0);   transform: translate(0, -43%); }
+    }
+
+    @keyframes reveal-back {
+      from { opacity: 0; filter: blur(8px); transform: translateX(-20px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateX(0); }
+    }
+
+    @keyframes title-rise {
+      from { opacity: 0; filter: blur(12px); transform: translateY(32px); }
+      to   { opacity: 1; filter: blur(0);    transform: translateY(0); }
+    }
+
+    @keyframes fact-rise {
+      from { opacity: 0; filter: blur(7px); transform: translateY(18px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+
+    @keyframes portal-caption {
+      from { opacity: 0; filter: blur(7px); transform: translateY(22px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+
+    @keyframes menu-row {
+      from { opacity: .35; transform: translateX(-8px); }
+      to   { opacity: 1;   transform: translateX(0); }
+    }
+
+    @keyframes active-dot {
+      from { opacity: 0; transform: scale(0); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .portal-wrap { width: min(300px, 48vw); }
+      .planet-content h1 { font-size: clamp(44px, 7.5vw, 76px); }
+      .planet-list { font-size: 14px; }
+      .planet-item.active { font-size: 16px; }
+    }
+
+    @media (max-width: 640px) {
+      .experience { min-height: 600px; }
+      .planet-list { display: none; }
+      .portal-wrap { top: 44%; width: min(260px, 66vw); }
+      .planet-content {
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        justify-content: flex-end;
+      }
+      .planet-content h1 {
+        font-size: clamp(36px, 9vw, 58px);
+        margin-bottom: 0;
+      }
+      .portal-heading { font-size: 14px; }
+      .portal-heading strong { font-size: 16px; }
+      .menu { height: 38px; }
+      .portal { border-radius: 70px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: .01ms !important; }
+      .portal { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="experience" data-planet="mars">
+    <div class="backgrounds" aria-hidden="true">
+      <video id="mars-background"  class="background is-visible" src="assets/videos/mars-bg.mp4" muted loop playsinline preload="auto"></video>
+      <video id="earth-background" class="background"            src="assets/videos/to-earth.mp4" muted playsinline preload="auto"></video>
+      <video id="venus-background" class="background"            src="assets/videos/to-venus-hd.mp4" muted playsinline preload="auto"></video>
+    </div>
+    <div class="preloader" id="preloader" aria-label="Loading Mars">
+      <video id="preloader-video" src="assets/videos/to-mars-hd.mp4" muted playsinline preload="auto"></video>
+      <div class="preloader-shade"></div>
+    </div>
+    <a href="index.html" class="floating-logo" id="floating-logo" aria-label="Techspark">
+      <img src="assets/logo.svg" alt="Techspark" width="37" height="36">
+      <span class="logo-text">Tech<em>spark</em></span>
+    </a>
+    <div class="preloader-count" id="preloader-count" aria-live="polite">
+      <span id="preloader-value">0</span><span class="percent">%</span>
+    </div>
+    <canvas id="scene-canvas" class="scene-canvas" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+    <header class="header chrome">
+      <div class="header-actions">
+        <nav class="nav" aria-label="Primary navigation">
+          <span class="nav-indicator" aria-hidden="true"></span>
+          <a class="active" href="index.html#about">About</a>
+          <a href="index.html#explore">Explore</a>
+          <a href="#roadmaps" id="navRoadmaps">Roadmaps</a>
+        </nav>
+        <button class="menu" type="button" id="logoutBtn" onclick="window.handleLogout()">Logout</button>
+      </div>
+    </header>
+
+    <aside class="planet-list chrome" aria-label="Planets"></aside>   <!-- JS-filled -->
+
+    <button class="nav-back chrome" id="navBack" type="button" aria-label="Previous planet">
+      <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span class="back-label" id="backLabel">Venus</span>
+    </button>
+
+    <canvas id="portal-canvas" class="portal-canvas" aria-hidden="true"></canvas>
+    <section class="portal-wrap chrome" aria-label="Next destination">
+      <div class="portal-heading">
+        <span>Next:</span>
+        <span><span id="next-number">[03]</span> <strong id="next-name">Earth</strong></span>
+      </div>
+      <button class="portal" id="portal" type="button" aria-label="Travel to Earth">
+        <video id="portal-video" src="assets/videos/to-earth.mp4" muted loop playsinline preload="auto"></video>
+        <img id="portal-image" src="assets/mercury.jpg" alt="Mercury">
+      </button>
+    </section>
+
+    <section class="planet-content chrome" aria-live="polite">
+      <h1 id="planet-title">MARS</h1>
+      <dl id="facts"></dl>                                           <!-- JS-filled -->
+    </section>
+
+    <div class="transition-layer" aria-hidden="true"><video id="transition-video" muted playsinline preload="auto"></video></div>
+    <div class="loading" aria-hidden="true">Preparing orbit…</div>
+    <div class="custom-cursor" aria-hidden="true">
+      <span class="cursor-orbit"></span><span class="cursor-dot"></span><span class="cursor-label">Enter</span>
+    </div>
+
+    <!-- IN-WEBSITE ROADMAP MODAL -->
+    <div id="roadmapModal" class="roadmap-modal" role="dialog" aria-modal="true" aria-label="Interactive Roadmaps" aria-hidden="true">
+      <div class="roadmap-scrim" id="roadmapScrim"></div>
+      <div class="roadmap-container">
+        <header class="roadmap-header">
+          <div class="roadmap-title-area">
+            <img src="assets/logo.svg" alt="Techspark" width="24" height="24" class="roadmap-logo-icon">
+            <div class="roadmap-titles">
+              <span class="roadmap-brand">Tech<em>spark</em></span>
+              <span class="roadmap-divider">/</span>
+              <span class="roadmap-main-title">Interactive Roadmaps</span>
+            </div>
+          </div>
+          <div class="roadmap-actions">
+            <button class="roadmap-close-btn" id="roadmapCloseBtn" type="button" aria-label="Close roadmaps">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span>Close</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="roadmap-frame-wrap">
+          <div class="roadmap-loader" id="roadmapLoader">
+            <div class="roadmap-spinner"></div>
+            <span>Loading interactive roadmaps…</span>
+          </div>
+          <iframe id="roadmapIframe" class="roadmap-iframe" src="" title="Interactive Learning Roadmaps" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      "use strict";
+
+      window.handleLogout = function() {
+        try {
+          localStorage.removeItem("techspark_active_session");
+          localStorage.removeItem("techspark_user_profile");
+          sessionStorage.setItem("techspark_logout_pending", "true");
+        } catch (e) {}
+        window.location.href = "index.html?logout=true";
+      };
+
+      const BASE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P";
+      const MARS_BG   = "assets/videos/mars-bg.mp4";
+      const TO_EARTH  = "assets/videos/to-earth.mp4";
+      const TO_VENUS  = "assets/videos/to-venus-hd.mp4";
+      const TO_MARS   = "assets/videos/to-mars-hd.mp4";
+      const MERCURY   = "assets/mercury.jpg";
+      const LOGO      = "assets/logo.svg";
+
+      const planets = ['Mars', 'Earth', 'Venus'];
+
+      const states = {
+        mars: {
+          name: 'Mars',
+          next: 'Earth',
+          prev: 'Venus',
+          number: '[02]',
+          portal: TO_EARTH,
+          reversePortal: TO_VENUS,
+          background: 'mars-background',
+          facts: [
+            ['Distance:', 'About 228 million km (1.5 astronomical units).'],
+            ['Year:', 'One Martian year is equal to 687 Earth days.'],
+            ['Temperature:', 'Around -60 °C, dropping to -125 °C at the poles in winter.'],
+            ['Atmosphere:', 'Very thin, consisting of 95% carbon dioxide, with frequent dust storms.']
+          ]
+        },
+        earth: {
+          name: 'Earth',
+          next: 'Venus',
+          prev: 'Mars',
+          number: '[03]',
+          portal: TO_VENUS,
+          reversePortal: TO_MARS,
+          background: 'earth-background',
+          facts: [
+            ['Distance:', '149.6 million km from the Sun.'],
+            ['Year:', '365.25 Earth days.'],
+            ['Temperature:', 'Average surface temperature around 15 °C.'],
+            ['Atmosphere:', 'Mostly nitrogen and oxygen, supporting life and liquid water.']
+          ]
+        },
+        venus: {
+          name: 'Venus',
+          next: 'Mars',
+          prev: 'Earth',
+          number: '[01]',
+          portal: TO_MARS,
+          reversePortal: TO_EARTH,
+          background: 'venus-background',
+          facts: [
+            ['Distance:', '108.2 million km from the Sun.'],
+            ['Year:', '225 Earth days.'],
+            ['Temperature:', 'Around 465 °C — the hottest planet in the Solar System.'],
+            ['Atmosphere:', 'Extremely dense, mostly carbon dioxide, with clouds of sulfuric acid.']
+          ]
+        }
+      };
+
+      let current = 'mars';
+      let hasRenderedOnce = false;
+      let busy = false;
+      let transitionActive = false;
+      let hasFrozenScene = false;
+
+      // Portal Animation & 3D Tilt State
+      let expansion = 0;      // 0..1
+      let maskScale = 0;      // 0..1
+      let canvasOpacity = 1;  // 0..1
+      let targetX = 0;
+      let targetY = 0;
+      let rotX = 0;
+      let rotY = 0;
+      let lastTime = performance.now();
+
+      // DOM references
+      const experienceEl = document.querySelector('.experience');
+      const planetTitleEl = document.getElementById('planet-title');
+      const nextNameEl = document.getElementById('next-name');
+      const nextNumberEl = document.getElementById('next-number');
+      const portalBtn = document.getElementById('portal');
+      const navBackBtn = document.getElementById('navBack');
+      const backLabelEl = document.getElementById('backLabel');
+      const factsEl = document.getElementById('facts');
+      const planetListEl = document.querySelector('.planet-list');
+      const portalVideo = document.getElementById('portal-video');
+      const portalImage = document.getElementById('portal-image');
+      const transitionVideo = document.getElementById('transition-video');
+      const preloaderVideo = document.getElementById('preloader-video');
+      const preloaderEl = document.getElementById('preloader');
+      const preloaderCountEl = document.getElementById('preloader-count');
+      const preloaderValueEl = document.getElementById('preloader-value');
+      const floatingLogo = document.getElementById('floating-logo');
+      const cursorLabelEl = document.querySelector('.cursor-label');
+
+      // Canvases
+      const portalCanvas = document.getElementById('portal-canvas');
+      const portalCtx = portalCanvas.getContext('2d');
+      const sceneCanvas = document.getElementById('scene-canvas');
+      const sceneCtx = sceneCanvas.getContext('2d');
+
+      // Custom Cursor
+      const customCursor = document.querySelector('.custom-cursor');
+      let cursorX = window.innerWidth / 2;
+      let cursorY = window.innerHeight / 2;
+      let targetCursorX = cursorX;
+      let targetCursorY = cursorY;
+
+      // Easing Function: easeInOutCubic (t<.5 ? 4t³ : 1 - Math.pow(-2t+2,3)/2)
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function animateValue(setter, duration) {
+        return new Promise(resolve => {
+          const startTime = performance.now();
+          function step(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, Math.max(0, elapsed / duration));
+            const eased = easeInOutCubic(progress);
+            setter(eased);
+            if (progress < 1) {
+              requestAnimationFrame(step);
+            } else {
+              setter(1);
+              resolve();
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      // Render Data Model to DOM
+      function render() {
+        const state = states[current];
+        experienceEl.setAttribute('data-planet', current);
+        planetTitleEl.textContent = state.name.toUpperCase();
+        nextNameEl.textContent = state.next;
+        nextNumberEl.textContent = state.number;
+        portalBtn.setAttribute('aria-label', `Travel to ${state.next}`);
+        if (backLabelEl) {
+          backLabelEl.textContent = state.prev;
+        }
+        if (navBackBtn) {
+          navBackBtn.setAttribute('aria-label', `Travel back to ${state.prev}`);
+        }
+
+        // Build Facts
+        factsEl.innerHTML = state.facts.map(([k, v]) => (
+          `<div class="fact"><dt>${k}</dt><dd>${v}</dd></div>`
+        )).join('');
+
+        // Build Planet List for planets
+        planetListEl.innerHTML = planets.map(p => (
+          `<span class="planet-item${p.toLowerCase() === state.name.toLowerCase() ? ' active' : ''}" data-planet="${p.toLowerCase()}">${p}</span>`
+        )).join('');
+
+        if (hasRenderedOnce) {
+          planetListEl.classList.remove('is-switching');
+          void planetListEl.offsetWidth; // force reflow
+          planetListEl.classList.add('is-switching');
+        }
+
+        // Toggle .is-visible on matching .background video
+        document.querySelectorAll('.backgrounds .background').forEach(bg => {
+          if (bg.id === state.background) {
+            bg.classList.add('is-visible');
+            if (current === 'mars') {
+              bg.play().catch(() => {});
+            }
+          } else {
+            bg.classList.remove('is-visible');
+            bg.pause();
+          }
+        });
+
+        // When state has image, pause portal video; otherwise ensure portal video is loaded & playing
+        if (state.image) {
+          if (portalVideo) {
+            portalVideo.pause();
+          }
+        } else {
+          if (portalVideo) {
+            if (portalVideo.getAttribute('src') !== state.portal) {
+              portalVideo.src = state.portal;
+              portalVideo.load();
+            }
+            portalVideo.play().catch(() => {});
+          }
+        }
+
+        hasRenderedOnce = true;
+      }
+
+      // Canvas Management & Screen Locked Cover
+      function resizeCanvas() {
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        portalCanvas.width = window.innerWidth * d;
+        portalCanvas.height = window.innerHeight * d;
+        portalCanvas.style.width = `${window.innerWidth}px`;
+        portalCanvas.style.height = `${window.innerHeight}px`;
+        portalCtx.setTransform(d, 0, 0, d, 0, 0);
+        portalCtx.imageSmoothingEnabled = true;
+        portalCtx.imageSmoothingQuality = 'high';
+
+        if (!hasFrozenScene) {
+          sceneCanvas.width = window.innerWidth * d;
+          sceneCanvas.height = window.innerHeight * d;
+          sceneCtx.setTransform(d, 0, 0, d, 0, 0);
+          sceneCtx.imageSmoothingEnabled = true;
+          sceneCtx.imageSmoothingQuality = 'high';
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawCover(ctx, media) {
+        if (!media) return;
+        const mw = media.videoWidth || media.naturalWidth || media.width || window.innerWidth;
+        const mh = media.videoHeight || media.naturalHeight || media.height || window.innerHeight;
+        const scale = Math.max(window.innerWidth / mw, window.innerHeight / mh);
+        const w = mw * scale;
+        const h = mh * scale;
+        ctx.drawImage(media, (window.innerWidth - w) / 2, (window.innerHeight - h) / 2, w, h);
+      }
+
+      function drawShade(ctx) {
+        const grad = ctx.createLinearGradient(0, window.innerHeight * .52, 0, window.innerHeight);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,.88)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, window.innerHeight * .52, window.innerWidth, window.innerHeight * .48);
+      }
+
+      // Rounded-rect point sampling (~44 points)
+      function getRoundedRectPoints(w, h, r) {
+        const halfW = w / 2;
+        const halfH = h / 2;
+        const safeR = Math.max(0, Math.min(r, halfW, halfH));
+        const points = [];
+
+        const arcs = [
+          [ halfW - safeR, -halfH + safeR, -Math.PI / 2, 0 ],
+          [ halfW - safeR,  halfH - safeR, 0, Math.PI / 2 ],
+          [-halfW + safeR,  halfH - safeR, Math.PI / 2, Math.PI ],
+          [-halfW + safeR, -halfH + safeR, Math.PI, Math.PI * 1.5 ]
+        ];
+
+        arcs.forEach(([cx, cy, startA, endA]) => {
+          const steps = 10;
+          for (let i = 0; i <= steps; i++) {
+            const angle = startA + (endA - startA) * (i / steps);
+            points.push([
+              cx + safeR * Math.cos(angle),
+              cy + safeR * Math.sin(angle)
+            ]);
+          }
+        });
+
+        return points;
+      }
+
+      // Pointer tilt handling (skipped while busy)
+      window.addEventListener('pointermove', e => {
+        if (busy) return;
+        targetY = (e.clientX / window.innerWidth - .5) * 37.4;
+        targetX = (e.clientY / window.innerHeight - .5) * -33;
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+      });
+
+      // Canvas Render Loop
+      function draw(now) {
+        const dt = Math.min(40, now - lastTime);
+        lastTime = now;
+
+        if (!busy) {
+          rotX += (targetX - rotX) * Math.min(1, dt * .009);
+          rotY += (targetY - rotY) * Math.min(1, dt * .009);
+        }
+
+        portalCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        // If a frozen scene exists, blit #scene-canvas full-screen then drawShade()
+        if (hasFrozenScene) {
+          portalCtx.drawImage(sceneCanvas, 0, 0, window.innerWidth, window.innerHeight);
+          drawShade(portalCtx);
+        }
+
+        const rect = portalBtn.getBoundingClientRect();
+        const rectCx = rect.left + rect.width / 2;
+        const rectCy = rect.top + rect.height / 2;
+        const e = expansion;
+
+        const cx = rectCx + (window.innerWidth / 2 - rectCx) * e;
+        const cy = rectCy + (window.innerHeight / 2 - rectCy) * e;
+        const baseW = rect.width + (window.innerWidth - rect.width) * e;
+        const baseH = rect.height + (window.innerHeight - rect.height) * e;
+        const scale = e ? 1 : maskScale;
+        const w = baseW * scale;
+        const h = baseH * scale;
+
+        const r = 90 * (1 - e) * scale;
+        const rx = rotX * (1 - e);
+        const ry = rotY * (1 - e);
+
+        if (w > 1 && h > 1) {
+          const points = getRoundedRectPoints(w, h, r);
+          const focal = 850;
+          const ax = rx * Math.PI / 180;
+          const ay = ry * Math.PI / 180;
+          const cosX = Math.cos(ax), sinX = Math.sin(ax);
+          const cosY = Math.cos(ay), sinY = Math.sin(ay);
+
+          portalCtx.save();
+          portalCtx.globalAlpha = canvasOpacity;
+          portalCtx.beginPath();
+
+          points.forEach(([px, py], i) => {
+            const xx = px * cosY;
+            const yy = py * cosX;
+            const z = px * sinY - py * sinX;
+            const p = focal / (focal + z);
+            const sx = cx + xx * p;
+            const sy = cy + yy * p;
+            if (i === 0) {
+              portalCtx.moveTo(sx, sy);
+            } else {
+              portalCtx.lineTo(sx, sy);
+            }
+          });
+
+          portalCtx.closePath();
+          portalCtx.clip();
+
+          // Fill base dark behind media
+          portalCtx.fillStyle = '#030303';
+          portalCtx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+          // Draw media in screen-locked cover mode
+          const state = states[current];
+          const media = transitionActive
+            ? transitionVideo
+            : (state && state.image ? portalImage : portalVideo);
+
+          drawCover(portalCtx, media);
+
+          if (transitionActive) {
+            drawShade(portalCtx);
+          }
+
+          portalCtx.restore();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      // Entrance Sequences
+      function revealMask() {
+        experienceEl.classList.remove('mask-revealing');
+        void experienceEl.offsetWidth;
+        experienceEl.classList.add('mask-revealing');
+        maskScale = 0;
+        return animateValue(v => maskScale = v, 1050);
+      }
+
+      function revealPlanetContent() {
+        experienceEl.classList.remove('content-revealing');
+        void experienceEl.offsetWidth;
+        experienceEl.classList.add('content-revealing');
+      }
+
+      async function startExperience() {
+        if (portalVideo) {
+          await portalVideo.play().catch(() => {});
+        }
+        const state = states[current];
+        const marsBg = document.getElementById('mars-background');
+        if (marsBg) {
+          marsBg.play().catch(() => {});
+        }
+        await revealMask();
+        document.body.classList.add('intro-ready');
+        setTimeout(() => {
+          revealPlanetContent();
+        }, 850);
+      }
+
+      // Travel Transition (click the portal - forward navigation)
+      async function travel() {
+        if (busy) return;
+        busy = true;
+        portalBtn.style.pointerEvents = 'none';
+        if (navBackBtn) navBackBtn.style.pointerEvents = 'none';
+        targetX = 0;
+        targetY = 0;
+
+        const next = states[current].next.toLowerCase();
+        experienceEl.classList.add('is-loading');
+
+        try {
+          transitionVideo.src = states[current].portal;
+          transitionVideo.load();
+
+          // Await canplaythrough (or error, or a 1600ms timeout — whichever first)
+          await new Promise(resolve => {
+            let settled = false;
+            const timer = setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 1600);
+            function onReady() {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve();
+              }
+            }
+            transitionVideo.addEventListener('canplaythrough', onReady, { once: true });
+            transitionVideo.addEventListener('error', onReady, { once: true });
+          });
+
+          experienceEl.classList.remove('is-loading', 'content-revealing', 'mask-revealing');
+          experienceEl.classList.add('is-transitioning');
+
+          transitionVideo.currentTime = 0;
+          transitionVideo.playbackRate = 1.3;
+          canvasOpacity = 1;
+          transitionActive = true;
+          await transitionVideo.play().catch(() => {});
+
+          // Window swallows the screen (expansion 0 -> 1 over 1100ms)
+          await animateValue(v => expansion = v, 1100);
+
+          // Await the video's 'ended'
+          await new Promise(resolve => {
+            let settled = false;
+            function onEnd() {
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            }
+            transitionVideo.addEventListener('ended', onEnd, { once: true });
+            const dur = transitionVideo.duration && isFinite(transitionVideo.duration) ? transitionVideo.duration : 6;
+            const fallback = (dur / 1.3) * 1000 + 400;
+            setTimeout(onEnd, Math.max(fallback, 3500));
+          });
+
+          // Arrive at destination planet
+          if (next === 'mars') {
+            hasFrozenScene = false;
+            sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            const marsBg = document.getElementById('mars-background');
+            if (marsBg) {
+              marsBg.currentTime = 0;
+              marsBg.play().catch(() => {});
+            }
+          } else {
+            const d = Math.min(window.devicePixelRatio || 1, 2);
+            sceneCanvas.width = window.innerWidth * d;
+            sceneCanvas.height = window.innerHeight * d;
+            sceneCtx.setTransform(d, 0, 0, d, 0, 0);
+            sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            drawCover(sceneCtx, transitionVideo);
+            hasFrozenScene = true;
+          }
+
+          // Commit new state
+          current = next;
+          experienceEl.classList.add('is-committing');
+          render();
+
+          // Await two rAFs
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+          transitionActive = false;
+          expansion = 0;
+          maskScale = 0;
+          canvasOpacity = 1;
+
+          experienceEl.classList.remove('is-transitioning', 'is-committing');
+
+          const maskReveal = revealMask();
+          setTimeout(() => revealPlanetContent(), 100);
+          await maskReveal;
+
+          // After 450ms: drop the transition src, load(), busy=false
+          setTimeout(() => {
+            transitionVideo.removeAttribute('src');
+            transitionVideo.load();
+            portalBtn.style.pointerEvents = 'auto';
+            if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
+            busy = false;
+          }, 450);
+
+        } catch (err) {
+          console.error("Travel transition error:", err);
+          transitionActive = false;
+          expansion = 0;
+          maskScale = 1;
+          canvasOpacity = 1;
+          experienceEl.classList.remove('is-loading', 'is-transitioning', 'is-committing');
+          portalBtn.style.pointerEvents = 'auto';
+          if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
+          busy = false;
+        }
+      }
+
+      // Reverse Travel Transition (click the back arrow - reverse navigation)
+      async function travelBack() {
+        if (busy) return;
+        busy = true;
+        portalBtn.style.pointerEvents = 'none';
+        if (navBackBtn) navBackBtn.style.pointerEvents = 'none';
+        targetX = 0;
+        targetY = 0;
+
+        const prevPlanet = states[current].prev.toLowerCase();
+        experienceEl.classList.add('is-loading', 'is-reversing');
+
+        try {
+          transitionVideo.src = states[current].reversePortal;
+          transitionVideo.load();
+
+          // Await canplaythrough (or error, or a 1600ms timeout — whichever first)
+          await new Promise(resolve => {
+            let settled = false;
+            const timer = setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 1600);
+            function onReady() {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve();
+              }
+            }
+            transitionVideo.addEventListener('canplaythrough', onReady, { once: true });
+            transitionVideo.addEventListener('error', onReady, { once: true });
+          });
+
+          experienceEl.classList.remove('is-loading', 'content-revealing', 'mask-revealing');
+          experienceEl.classList.add('is-transitioning');
+
+          transitionVideo.currentTime = 0;
+          transitionVideo.playbackRate = 1.3;
+          canvasOpacity = 1;
+          transitionActive = true;
+          await transitionVideo.play().catch(() => {});
+
+          // Window swallows the screen with reverse warp
+          await animateValue(v => expansion = v, 1100);
+
+          // Await the video's 'ended'
+          await new Promise(resolve => {
+            let settled = false;
+            function onEnd() {
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            }
+            transitionVideo.addEventListener('ended', onEnd, { once: true });
+            const dur = transitionVideo.duration && isFinite(transitionVideo.duration) ? transitionVideo.duration : 6;
+            const fallback = (dur / 1.3) * 1000 + 400;
+            setTimeout(onEnd, Math.max(fallback, 3500));
+          });
+
+          // Arrive at destination planet
+          if (prevPlanet === 'mars') {
+            hasFrozenScene = false;
+            sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            const marsBg = document.getElementById('mars-background');
+            if (marsBg) {
+              marsBg.currentTime = 0;
+              marsBg.play().catch(() => {});
+            }
+          } else {
+            const d = Math.min(window.devicePixelRatio || 1, 2);
+            sceneCanvas.width = window.innerWidth * d;
+            sceneCanvas.height = window.innerHeight * d;
+            sceneCtx.setTransform(d, 0, 0, d, 0, 0);
+            sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            drawCover(sceneCtx, transitionVideo);
+            hasFrozenScene = true;
+          }
+
+          // Commit new state
+          current = prevPlanet;
+          experienceEl.classList.add('is-committing');
+          render();
+
+          // Await two rAFs
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+          transitionActive = false;
+          expansion = 0;
+          maskScale = 0;
+          canvasOpacity = 1;
+
+          experienceEl.classList.remove('is-transitioning', 'is-committing', 'is-reversing');
+
+          const maskReveal = revealMask();
+          setTimeout(() => revealPlanetContent(), 100);
+          await maskReveal;
+
+          // After 450ms: drop the transition src, load(), busy=false
+          setTimeout(() => {
+            transitionVideo.removeAttribute('src');
+            transitionVideo.load();
+            portalBtn.style.pointerEvents = 'auto';
+            if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
+            busy = false;
+          }, 450);
+
+        } catch (err) {
+          console.error("Back travel transition error:", err);
+          transitionActive = false;
+          expansion = 0;
+          maskScale = 1;
+          canvasOpacity = 1;
+          experienceEl.classList.remove('is-loading', 'is-transitioning', 'is-committing', 'is-reversing');
+          portalBtn.style.pointerEvents = 'auto';
+          if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
+          busy = false;
+        }
+      }
+
+      portalBtn.addEventListener('click', travel);
+      if (navBackBtn) {
+        navBackBtn.addEventListener('click', travelBack);
+      }
+
+      // Preloader Sequence (~3 seconds)
+      let preloaderFinished = false;
+      function finishPreloader() {
+        if (preloaderFinished) return;
+        preloaderFinished = true;
+
+        try {
+          preloaderVideo.pause();
+        } catch (e) {}
+
+        preloaderValueEl.textContent = '100';
+        preloaderCountEl.classList.add('is-leaving');
+        floatingLogo.classList.add('is-docked');
+        preloaderEl.classList.add('is-background');
+        document.body.classList.add('preload-complete');
+
+        startExperience();
+
+        setTimeout(() => {
+          if (preloaderCountEl && preloaderCountEl.parentNode) {
+            preloaderCountEl.remove();
+          }
+        }, 750);
+
+        setTimeout(() => {
+          floatingLogo.classList.add('is-settled');
+        }, 2000);
+      }
+
+      function runPreloader() {
+        function startPreloaderVideo() {
+          const duration = preloaderVideo.duration || 3.2;
+          preloaderVideo.playbackRate = Math.max(.25, duration / 3);
+
+          preloaderVideo.play().then(() => {
+            function updateCounter() {
+              if (preloaderFinished) return;
+              const cur = preloaderVideo.currentTime;
+              const dur = preloaderVideo.duration || 3;
+              const pct = Math.min(100, Math.round((cur / dur) * 100));
+              preloaderValueEl.textContent = String(pct);
+              if (!preloaderFinished) {
+                requestAnimationFrame(updateCounter);
+              }
+            }
+            requestAnimationFrame(updateCounter);
+          }).catch(finishPreloader);
+        }
+
+        if (preloaderVideo.readyState >= 1) {
+          startPreloaderVideo();
+        } else {
+          preloaderVideo.addEventListener('loadedmetadata', startPreloaderVideo, { once: true });
+        }
+
+        preloaderVideo.addEventListener('ended', finishPreloader, { once: true });
+        setTimeout(finishPreloader, 4800); // Fail-safe
+      }
+
+      // Custom Cursor Loop
+      function cursorLoop() {
+        cursorX += (targetCursorX - cursorX) * 0.2;
+        cursorY += (targetCursorY - cursorY) * 0.2;
+        customCursor.style.transform = `translate3d(${cursorX.toFixed(2)}px, ${cursorY.toFixed(2)}px, 0)`;
+        requestAnimationFrame(cursorLoop);
+      }
+
+      window.addEventListener('pointermove', e => {
+        targetCursorX = e.clientX;
+        targetCursorY = e.clientY;
+        customCursor.classList.add('is-visible');
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        customCursor.classList.remove('is-visible');
+      });
+
+      if (portalBtn) {
+        portalBtn.addEventListener('pointerenter', () => {
+          if (cursorLabelEl) cursorLabelEl.textContent = 'Enter';
+          customCursor.classList.add('is-enter');
+        });
+        portalBtn.addEventListener('pointerleave', () => {
+          customCursor.classList.remove('is-enter');
+        });
+      }
+
+      if (navBackBtn) {
+        navBackBtn.addEventListener('pointerenter', () => {
+          if (cursorLabelEl) cursorLabelEl.textContent = 'Back';
+          customCursor.classList.add('is-enter');
+        });
+        navBackBtn.addEventListener('pointerleave', () => {
+          customCursor.classList.remove('is-enter');
+          if (cursorLabelEl) cursorLabelEl.textContent = 'Enter';
+        });
+      }
+
+      if (planetListEl) {
+        planetListEl.addEventListener('click', e => {
+          const item = e.target.closest('.planet-item');
+          if (!item || busy) return;
+          const targetPlanet = item.textContent.trim().toLowerCase();
+          if (targetPlanet === current) return;
+          const state = states[current];
+          if (targetPlanet === state.next.toLowerCase()) {
+            travel();
+          } else if (targetPlanet === state.prev.toLowerCase()) {
+            travelBack();
+          }
+        });
+      }
+
+      // Sliding Nav Indicator (white pill stays at last hovered position)
+      const navEl = document.querySelector('.nav');
+      const navIndicator = navEl ? navEl.querySelector('.nav-indicator') : null;
+      const navLinks = navEl ? Array.from(navEl.querySelectorAll('a')) : [];
+      let lastHoveredLink = navLinks.find(a => a.classList.contains('active')) || navLinks[0];
+
+      function updateNavIndicator(targetLink, isImmediate = false) {
+        if (!navEl || !navIndicator || !targetLink) return;
+        lastHoveredLink = targetLink;
+        const navRect = navEl.getBoundingClientRect();
+        const linkRect = targetLink.getBoundingClientRect();
+        const left = linkRect.left - navRect.left;
+        const width = linkRect.width;
+
+        if (isImmediate) {
+          navIndicator.style.transition = 'none';
+        } else {
+          navIndicator.style.transition = 'transform .3s cubic-bezier(.22, 1, .36, 1), width .3s cubic-bezier(.22, 1, .36, 1), opacity .2s ease';
+        }
+
+        navIndicator.style.transform = `translateX(${left}px)`;
+        navIndicator.style.width = `${width}px`;
+
+        if (isImmediate) {
+          void navIndicator.offsetWidth; // force reflow
+          navIndicator.style.transition = '';
+        }
+
+        navLinks.forEach(link => {
+          if (link === targetLink) {
+            link.classList.add('is-highlighted');
+          } else {
+            link.classList.remove('is-highlighted');
+          }
+        });
+      }
+
+      function initNavIndicator() {
+        if (!navEl || !navIndicator || !navLinks.length) return;
+        updateNavIndicator(lastHoveredLink, true);
+        navEl.classList.add('is-initialized');
+
+        navLinks.forEach(link => {
+          link.addEventListener('mouseenter', () => updateNavIndicator(link));
+          link.addEventListener('focus', () => updateNavIndicator(link));
+          link.addEventListener('click', e => {
+            if (link.id === 'navRoadmaps' || link.getAttribute('href').includes('roadmaps') || link.getAttribute('href').includes('paths')) {
+              e.preventDefault();
+              openRoadmapModal();
+            }
+          });
+        });
+
+        // Persist on the last hovered link (no reset on mouseleave)
+
+        window.addEventListener('resize', () => updateNavIndicator(lastHoveredLink, true), { passive: true });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => updateNavIndicator(lastHoveredLink, true));
+        }
+      }
+
+      initNavIndicator();
+
+      // In-Website Roadmap Modal
+      const roadmapModal = document.getElementById('roadmapModal');
+      const roadmapIframe = document.getElementById('roadmapIframe');
+      const roadmapLoader = document.getElementById('roadmapLoader');
+      const roadmapCloseBtn = document.getElementById('roadmapCloseBtn');
+      const roadmapScrim = document.getElementById('roadmapScrim');
+
+      function openRoadmapModal() {
+        if (!roadmapModal || !roadmapIframe) return;
+        const TARGET_URL = "https://learn-anything.xyz/";
+        if (!roadmapIframe.src || roadmapIframe.src === "about:blank" || !roadmapIframe.src.includes('learn-anything')) {
+          if (roadmapLoader) roadmapLoader.classList.remove('is-loaded');
+          roadmapIframe.src = TARGET_URL;
+          roadmapIframe.onload = () => {
+            if (roadmapLoader) roadmapLoader.classList.add('is-loaded');
+          };
+          setTimeout(() => {
+            if (roadmapLoader) roadmapLoader.classList.add('is-loaded');
+          }, 4500);
+        }
+        roadmapModal.classList.add('is-open');
+        roadmapModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('roadmap-modal-open');
+      }
+
+      function closeRoadmapModal() {
+        if (!roadmapModal) return;
+        roadmapModal.classList.remove('is-open');
+        roadmapModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('roadmap-modal-open');
+        if (lastHoveredLink) {
+          updateNavIndicator(lastHoveredLink);
+        }
+      }
+
+      if (roadmapCloseBtn) roadmapCloseBtn.addEventListener('click', closeRoadmapModal);
+      if (roadmapScrim) roadmapScrim.addEventListener('click', closeRoadmapModal);
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && roadmapModal && roadmapModal.classList.contains('is-open')) {
+          closeRoadmapModal();
+        }
+      });
+
+      // Boot Order:
+      // pause + rewind every .background video; resizeCanvas(); render();
+      // requestAnimationFrame(draw); requestAnimationFrame(cursorLoop); runPreloader();
+      document.querySelectorAll('.backgrounds .background').forEach(v => {
+        v.pause();
+        try { v.currentTime = 0; } catch (e) {}
+      });
+
+      resizeCanvas();
+      render();
+      requestAnimationFrame(draw);
+      requestAnimationFrame(cursorLoop);
+      runPreloader();
+
+    })();
+  </script>
+</body>
+</html>
