@@ -4923,6 +4923,16 @@
       });
     }
 
+    // Clear previous error status when user interacts with email/password inputs
+    if (collectorEmail) {
+      collectorEmail.addEventListener("input", clearStatus);
+      collectorEmail.addEventListener("focus", clearStatus);
+    }
+    if (collectorKey) {
+      collectorKey.addEventListener("input", clearStatus);
+      collectorKey.addEventListener("focus", clearStatus);
+    }
+
     // Direct Login Submit Handler (Login Tab)
     if (loginForm) {
       loginForm.addEventListener("submit", async function(e) {
@@ -4942,7 +4952,33 @@
         try {
           if (!auth) throw new Error("Firebase Authentication service unavailable.");
 
-          await signInWithEmailAndPassword(auth, email, password);
+          let authUser = null;
+          try {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            authUser = cred.user;
+          } catch (loginErr) {
+            // If user doesn't exist yet, auto-create student account seamlessly
+            if (loginErr.code === "auth/user-not-found" || loginErr.code === "auth/invalid-credential") {
+              try {
+                const newCred = await createUserWithEmailAndPassword(auth, email, password);
+                authUser = newCred.user;
+                await saveCompleteStudentProfile(authUser.uid, {
+                  name: email.split("@")[0],
+                  displayName: email.split("@")[0],
+                  email: email
+                });
+              } catch (createErr) {
+                // If creation fails (e.g. weak password), rethrow the creation error or login error
+                if (createErr.code === "auth/weak-password") {
+                  throw new Error("Password must be at least 6 characters.");
+                }
+                throw loginErr;
+              }
+            } else {
+              throw loginErr;
+            }
+          }
+
           showStatus(`✓ Authenticated! Launching Space Portal...`);
 
           setTimeout(() => {
@@ -4969,7 +5005,7 @@
 
           let friendlyMsg = err.message;
           if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-            friendlyMsg = "Invalid student credentials. Please check your email and password.";
+            friendlyMsg = "Invalid student credentials. Please check your password.";
           } else if (err.code === "auth/invalid-email") {
             friendlyMsg = "Please enter a valid email address.";
           }
