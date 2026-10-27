@@ -1,9 +1,31 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/",
-      "destination": "/planet-jumping.html"
+      "src": "*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/planet-jumping(\\.html)?",
+      "dest": "/planet-jumping.html"
+    },
+    {
+      "src": "/index(\\.html)?",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/",
+      "dest": "/planet-jumping.html"
     }
   ]
 }
