@@ -4,7 +4,7 @@
   "description": "TechSpark - Immersive, gamified educational platform with persistent Firebase accounts",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
+    "start": "node server/server.js",
     "test": "node tests/run-all-tests.js"
   },
   "dependencies": {

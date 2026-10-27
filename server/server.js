@@ -33,7 +33,6 @@ function resolveStaticFile(reqUrl) {
 
   let targets = [];
   if (cleanPath === '' || cleanPath === '/') {
-    // Default to planet-jumping portal, fallback to index.html
     targets = ['planet-jumping.html', 'index.html'];
   } else if (cleanPath === 'index.html') {
     targets = ['index.html', 'planet-jumping.html'];
@@ -47,13 +46,12 @@ function resolveStaticFile(reqUrl) {
   }
 
   const candidateRoots = [
-    __dirname,
+    path.resolve(__dirname, '..'), // Project root when running from server/
     process.cwd(),
+    __dirname,
     path.resolve('.'),
-    path.resolve(__dirname, '..'),
-    path.resolve(process.cwd(), '..'),
-    path.resolve(__dirname, 'public'),
-    path.resolve(process.cwd(), 'public')
+    path.resolve(process.cwd(), 'public'),
+    path.resolve(__dirname, '..', 'public')
   ];
 
   for (const root of candidateRoots) {
@@ -166,7 +164,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`\n====================================================`);
   console.log(`🚀 TechSpark Server running on port: ${PORT}`);
-  console.log(`   Root: ${__dirname}`);
-  console.log(`   CWD:  ${process.cwd()}`);
+  console.log(`   Project Root: ${path.resolve(__dirname, '..')}`);
+  console.log(`   CWD:          ${process.cwd()}`);
   console.log(`====================================================\n`);
 });

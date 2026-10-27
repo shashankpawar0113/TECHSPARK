@@ -1,25 +1,9 @@
 {
-  "version": 2,
   "cleanUrls": true,
-  "routes": [
+  "rewrites": [
     {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/assets/(.*)",
-      "dest": "/assets/$1"
-    },
-    {
-      "src": "/planet-jumping(\\.html)?",
-      "dest": "/planet-jumping.html"
-    },
-    {
-      "src": "/index(\\.html)?",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/",
-      "dest": "/planet-jumping.html"
+      "source": "/",
+      "destination": "/planet-jumping.html"
     }
   ]
 }
