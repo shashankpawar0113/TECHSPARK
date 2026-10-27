@@ -739,42 +739,6 @@
       z-index: 5;
     }
 
-    .preloader-count {
-      position: fixed;
-      z-index: 22;
-      left: 50%;
-      bottom: clamp(22px, 3.1vh, 28px);
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      transform: translateX(-50%);
-      font-family: 'SF Pro', Arial, sans-serif;
-      line-height: 1;
-    }
-
-    .preloader-count > span:first-child {
-      font-family: 'SF Pro Thin', 'SF Pro', Arial, sans-serif;
-      font-size: 64px;
-      font-weight: 100;
-    }
-
-    .preloader-count .percent {
-      font-size: 24px;
-      padding-bottom: 4px;
-    }
-
-    .preloader-count.is-leaving {
-      animation: preload-count-out .75s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    @keyframes preload-count-out {
-      to {
-        opacity: 0;
-        filter: blur(7px);
-        transform: translate(-50%, -34px);
-      }
-    }
-
     body:not(.preload-complete) .custom-cursor {
       opacity: 0 !important;
     }
@@ -974,9 +938,6 @@
       <img src="assets/logo.svg" alt="Techspark" width="37" height="36">
       <span class="logo-text">Tech<em>spark</em></span>
     </a>
-    <div class="preloader-count" id="preloader-count" aria-live="polite">
-      <span id="preloader-value">0</span><span class="percent">%</span>
-    </div>
     <canvas id="scene-canvas" class="scene-canvas" aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
 
@@ -1714,8 +1675,8 @@
           preloaderVideo.pause();
         } catch (e) {}
 
-        preloaderValueEl.textContent = '100';
-        preloaderCountEl.classList.add('is-leaving');
+        if (preloaderValueEl) preloaderValueEl.textContent = '100';
+        if (preloaderCountEl) preloaderCountEl.classList.add('is-leaving');
         floatingLogo.classList.add('is-docked');
         preloaderEl.classList.add('is-background');
         document.body.classList.add('preload-complete');
@@ -1744,7 +1705,7 @@
               const cur = preloaderVideo.currentTime;
               const dur = preloaderVideo.duration || 3;
               const pct = Math.min(100, Math.round((cur / dur) * 100));
-              preloaderValueEl.textContent = String(pct);
+              if (preloaderValueEl) preloaderValueEl.textContent = String(pct);
               if (!preloaderFinished) {
                 requestAnimationFrame(updateCounter);
               }
