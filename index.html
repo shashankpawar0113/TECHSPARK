@@ -127,7 +127,8 @@
     body.loginview #stage,
     body.pathsview #stage,
     body.challengesview #stage,
-    body.aboutview #stage {
+    body.aboutview #stage,
+    body.experienceview #stage {
       filter: blur(24px) brightness(0.55);
       -webkit-filter: blur(24px) brightness(0.55);
       transform: scale(0.96);
@@ -718,7 +719,8 @@
     body.loginview .cue.chrome,
     body.pathsview .cue.chrome,
     body.challengesview .cue.chrome,
-    body.aboutview .cue.chrome {
+    body.aboutview .cue.chrome,
+    body.experienceview .cue.chrome {
       opacity: 0;
     }
 
@@ -795,7 +797,8 @@
 
     body.pathsview #pathsModal,
     body.challengesview #challengesModal,
-    body.aboutview #aboutModal {
+    body.aboutview #aboutModal,
+    body.experienceview #experienceModal {
       opacity: 1;
       pointer-events: auto;
     }
@@ -826,7 +829,8 @@
 
     body.pathsview #pathsModal .tech-modal-card,
     body.challengesview #challengesModal .tech-modal-card,
-    body.aboutview #aboutModal .tech-modal-card {
+    body.aboutview #aboutModal .tech-modal-card,
+    body.experienceview #experienceModal .tech-modal-card {
       transform: translate3d(0, 0, 0) scale(1);
       opacity: 1;
     }
@@ -2344,17 +2348,20 @@
     }
     body.pathsview #pathsModal .tech-modal-title,
     body.challengesview #challengesModal .tech-modal-title,
-    body.aboutview #aboutModal .tech-modal-title {
+    body.aboutview #aboutModal .tech-modal-title,
+    body.experienceview #experienceModal .tech-modal-title {
       animation: p11TitleIn .45s cubic-bezier(0.16, 1, 0.3, 1) .05s both;
     }
     body.pathsview #pathsModal .tech-modal-desc,
     body.challengesview #challengesModal .tech-modal-desc,
-    body.aboutview #aboutModal .tech-modal-desc {
+    body.aboutview #aboutModal .tech-modal-desc,
+    body.experienceview #experienceModal .tech-modal-desc {
       animation: p11TitleIn .45s cubic-bezier(0.16, 1, 0.3, 1) .12s both;
     }
     body.pathsview #pathsModal .tech-badge,
     body.challengesview #challengesModal .tech-badge,
-    body.aboutview #aboutModal .tech-badge {
+    body.aboutview #aboutModal .tech-badge,
+    body.experienceview #experienceModal .tech-badge {
       animation: p11TitleIn .38s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
     }
 
@@ -2454,7 +2461,7 @@
   <!-- 6. MENU -->
   <div id="menu">
     <nav>
-      <a href="#" id="menuExploreLink" data-nav="worlds">Explore Worlds</a>
+      <a href="#" id="menuExperienceLink" data-nav="experience">Tell Your Experience</a>
       <a href="#" id="menuPathsLink" data-nav="paths">Learning Paths</a>
       <a href="#" id="menuChallengesLink" data-nav="challenges">Challenges</a>
       <a href="#" id="menuAboutLink" data-nav="about">About TechSpark</a>
@@ -2868,6 +2875,37 @@
         </p>
         <div>
           <a href="#" class="about-cta-link" id="aboutExploreLink" data-close-about>Explore TechSpark →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHSPARK TELL YOUR EXPERIENCE MODAL -->
+  <div id="experienceModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="experienceTitle">
+    <div class="tech-modal-scrim" data-close-experience></div>
+    <div class="tech-modal-card">
+      <button class="tech-modal-close" data-close-experience aria-label="Close experience">Close [ESC]</button>
+      <div class="about-editorial-wrap">
+        <span class="about-eyebrow">FEEDBACK & THOUGHTS</span>
+        <h2 class="about-heading" id="experienceTitle">Tell Your Experience</h2>
+        <p class="about-paragraph">
+          We would love to hear about your experience exploring TechSpark! Whether it is feedback on our 3D space portal, interactive roadmaps, suggestions for new topics, or simply sharing what inspired you — your insights directly shape the future of this platform.
+        </p>
+        
+        <div style="margin: 24px 0 20px; padding: 18px 22px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; text-align: left;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 6px;">Creator Contact Email</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span style="font-family: var(--sans); font-size: 16px; font-weight: 500; color: #FFF; word-break: break-all;">shashankpawar0113@gmail.com</span>
+            <button id="copyExperienceEmailBtn" type="button" style="padding: 7px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; font-size: 12px; color: #FFF; cursor: pointer; transition: all .2s ease;">Copy Email</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 12px;">
+          <a href="mailto:shashankpawar0113@gmail.com?subject=TechSpark%20Experience%20%26%20Feedback&body=Hi%20Shashank,%0A%0AI%20wanted%20to%20share%20my%20experience%20exploring%20TechSpark:%0A%0A" class="about-cta-link" style="display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; background: #FFF; color: #000; border-radius: 999px; font-weight: 600; font-size: 14px; text-decoration: none; transition: transform .2s ease;">
+            <span>Mail to shashankpawar0113@gmail.com</span>
+            <span aria-hidden="true">✉</span>
+          </a>
+          <span id="copyExperienceToast" style="font-size: 13px; color: #70E000; opacity: 0; transition: opacity .25s ease;">✓ Email copied to clipboard!</span>
         </div>
       </div>
     </div>
@@ -3752,7 +3790,19 @@
       }
       function closeAboutModal() {
         document.body.classList.remove("aboutview");
-        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("menuopen")) {
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("experienceview") && !document.body.classList.contains("menuopen")) {
+          document.body.classList.remove("locked");
+        }
+      }
+
+      const experienceModal = document.getElementById("experienceModal");
+      function openExperienceModal() {
+        if (!revealed || document.body.classList.contains("experienceview")) return;
+        document.body.classList.add("experienceview", "locked");
+      }
+      function closeExperienceModal() {
+        document.body.classList.remove("experienceview");
+        if (!document.body.classList.contains("lit") && !document.body.classList.contains("loginview") && !document.body.classList.contains("pathsview") && !document.body.classList.contains("challengesview") && !document.body.classList.contains("aboutview") && !document.body.classList.contains("menuopen")) {
           document.body.classList.remove("locked");
         }
       }
@@ -3760,6 +3810,37 @@
       document.querySelectorAll("[data-close-paths]").forEach(el => el.addEventListener("click", closePathsModal));
       document.querySelectorAll("[data-close-challenges]").forEach(el => el.addEventListener("click", closeChallengesModal));
       document.querySelectorAll("[data-close-about]").forEach(el => el.addEventListener("click", closeAboutModal));
+      document.querySelectorAll("[data-close-experience]").forEach(el => el.addEventListener("click", closeExperienceModal));
+
+      // Copy Experience Email Button handler
+      const copyExperienceEmailBtn = document.getElementById("copyExperienceEmailBtn");
+      const copyExperienceToast = document.getElementById("copyExperienceToast");
+      if (copyExperienceEmailBtn) {
+        copyExperienceEmailBtn.addEventListener("click", function() {
+          const emailToCopy = "shashankpawar0113@gmail.com";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(emailToCopy).then(showCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+
+          function fallbackCopy() {
+            const ta = document.createElement("textarea");
+            ta.value = emailToCopy;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); showCopied(); } catch(e){}
+            ta.remove();
+          }
+
+          function showCopied() {
+            if (copyExperienceToast) {
+              copyExperienceToast.style.opacity = "1";
+              setTimeout(() => { copyExperienceToast.style.opacity = "0"; }, 2500);
+            }
+          }
+        });
+      }
 
       const pathsAuthBtn = document.getElementById("pathsAuthBtn");
       if (pathsAuthBtn) pathsAuthBtn.addEventListener("click", function() {
@@ -3783,7 +3864,9 @@
           const navTarget = link.getAttribute("data-nav");
           toggleMenu(false);
 
-          if (navTarget === "worlds" || link.id === "menuExploreLink") {
+          if (navTarget === "experience" || link.id === "menuExperienceLink") {
+            setTimeout(openExperienceModal, 250);
+          } else if (navTarget === "worlds" || link.id === "menuExploreLink") {
             window.location.href = "planet-jumping.html";
           } else if (navTarget === "paths" || link.id === "menuPathsLink") {
             setTimeout(openPathsModal, 250);
@@ -3891,6 +3974,8 @@
             closeChallengesModal();
           } else if (document.body.classList.contains("aboutview")) {
             closeAboutModal();
+          } else if (document.body.classList.contains("experienceview")) {
+            closeExperienceModal();
           } else if (document.body.classList.contains("menuopen")) {
             toggleMenu(false);
           } else if (document.body.classList.contains("gridview")) {
