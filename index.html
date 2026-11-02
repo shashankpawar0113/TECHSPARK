@@ -4403,6 +4403,19 @@
     if (tabLogin) tabLogin.addEventListener("click", () => setTab("signin"));
     if (tabJoin) tabJoin.addEventListener("click", () => setTab("register"));
 
+    window.switchToJoinTab = function(emailPrefill) {
+      setTab("register");
+      if (emailPrefill && quizEmail) {
+        quizEmail.value = emailPrefill;
+      }
+    };
+    window.switchToLoginTab = function(emailPrefill) {
+      setTab("signin");
+      if (emailPrefill && collectorEmail) {
+        collectorEmail.value = emailPrefill;
+      }
+    };
+
     // CRITICAL: Load or safely create student profile and progress without overwriting
     async function loadStudentData(user) {
       if (!db || !user) return;
@@ -4873,21 +4886,11 @@
           let authUser = null;
 
           if (auth) {
-            try {
-              const userCred = await createUserWithEmailAndPassword(auth, email, password);
-              authUser = userCred.user;
-              uid = authUser.uid;
-              if (name) {
-                await updateProfile(authUser, { displayName: name }).catch(() => {});
-              }
-            } catch (authErr) {
-              if (authErr.code === "auth/email-already-in-use") {
-                const cred = await signInWithEmailAndPassword(auth, email, password);
-                authUser = cred.user;
-                uid = authUser.uid;
-              } else {
-                throw authErr;
-              }
+            const userCred = await createUserWithEmailAndPassword(auth, email, password);
+            authUser = userCred.user;
+            uid = authUser.uid;
+            if (name) {
+              await updateProfile(authUser, { displayName: name }).catch(() => {});
             }
           }
 
@@ -4924,8 +4927,9 @@
           quizSubmitBtn.textContent = "Complete & Start";
 
           let friendlyMsg = err.message;
+          const cleanEmail = email.replace(/"/g, '&quot;');
           if (err.code === "auth/email-already-in-use") {
-            friendlyMsg = "An account already exists for this email. Switch to Login tab.";
+            friendlyMsg = `<div style="text-align:center;line-height:1.5;">An account already exists for <strong>${cleanEmail}</strong>.<br><button type="button" onclick="window.switchToLoginTab('${cleanEmail}')" style="margin-top:8px;padding:6px 14px;background:#FFF;color:#000;border:none;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">Switch to Login Tab →</button></div>`;
           } else if (err.code === "auth/weak-password") {
             friendlyMsg = "Password must be at least 6 characters long.";
           } else if (err.code === "auth/invalid-email") {
@@ -5036,32 +5040,8 @@
         try {
           if (!auth) throw new Error("Firebase Authentication service unavailable.");
 
-          let authUser = null;
-          try {
-            const cred = await signInWithEmailAndPassword(auth, email, password);
-            authUser = cred.user;
-          } catch (loginErr) {
-            // If user doesn't exist yet, auto-create student account seamlessly
-            if (loginErr.code === "auth/user-not-found" || loginErr.code === "auth/invalid-credential") {
-              try {
-                const newCred = await createUserWithEmailAndPassword(auth, email, password);
-                authUser = newCred.user;
-                await saveCompleteStudentProfile(authUser.uid, {
-                  name: email.split("@")[0],
-                  displayName: email.split("@")[0],
-                  email: email
-                });
-              } catch (createErr) {
-                // If creation fails (e.g. weak password), rethrow the creation error or login error
-                if (createErr.code === "auth/weak-password") {
-                  throw new Error("Password must be at least 6 characters.");
-                }
-                throw loginErr;
-              }
-            } else {
-              throw loginErr;
-            }
-          }
+          // Strictly authenticate existing accounts — never auto-create on login!
+          await signInWithEmailAndPassword(auth, email, password);
 
           showStatus(`✓ Authenticated! Launching Space Portal...`);
 
@@ -5088,10 +5068,19 @@
           }
 
           let friendlyMsg = err.message;
-          if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-            friendlyMsg = "Invalid student credentials. Please check your password.";
+          const cleanEmail = email.replace(/"/g, '&quot;');
+          if (err.code === "auth/user-not-found") {
+            friendlyMsg = `<div style="text-align:center;line-height:1.5;">No student account found for <strong>${cleanEmail}</strong>.<br><span style="font-size:11.5px;opacity:0.85;">Please create an account to get started.</span><br><button type="button" onclick="window.switchToJoinTab('${cleanEmail}')" style="margin-top:8px;padding:6px 14px;background:#FFF;color:#000;border:none;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">Join TechSpark to Create Account →</button></div>`;
+          } else if (err.code === "auth/wrong-password") {
+            friendlyMsg = "Incorrect password. Please verify your credentials or use 'Forgot Password'.";
+          } else if (err.code === "auth/invalid-credential") {
+            friendlyMsg = `<div style="text-align:center;line-height:1.5;">Invalid email or password.<br><span style="font-size:11.5px;opacity:0.85;">Incorrect password, or no account exists with this email.</span><br><button type="button" onclick="window.switchToJoinTab('${cleanEmail}')" style="margin-top:8px;padding:6px 14px;background:#FFF;color:#000;border:none;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">New here? Join TechSpark →</button></div>`;
           } else if (err.code === "auth/invalid-email") {
             friendlyMsg = "Please enter a valid email address.";
+          } else if (err.code === "auth/too-many-requests") {
+            friendlyMsg = "Too many failed attempts. Access temporarily restricted for security. Please try again in a few minutes or reset your password.";
+          } else if (err.code === "auth/user-disabled") {
+            friendlyMsg = "This student account has been disabled. Please contact support.";
           }
           showStatus(friendlyMsg, true);
         }

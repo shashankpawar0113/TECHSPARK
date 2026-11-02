@@ -163,6 +163,28 @@ async function runTests() {
     assert.ok(fs.existsSync('assets/videos/to-mars-hd.mp4'), 'to-mars-hd.mp4 file must exist');
   });
 
+  // TEST 8: Strict Authentication Verification (No auto-account-creation on Login)
+  test('Strict Login: Login verifies existing credentials and never auto-creates accounts', async () => {
+    const fs = await import('fs');
+    const html = fs.readFileSync('index.html', 'utf8');
+
+    // Extract the loginForm submit handler block
+    const loginFormMatch = html.match(/if\s*\(loginForm\)\s*\{[\s\S]*?loginForm\.addEventListener\("submit",\s*async\s*function\([\s\S]*?\}\);\s*\}/);
+    assert.ok(loginFormMatch, 'loginForm submit handler must exist');
+    const loginHandlerCode = loginFormMatch[0];
+
+    // Must call signInWithEmailAndPassword
+    assert.ok(loginHandlerCode.includes('signInWithEmailAndPassword'), 'Login must verify credentials with signInWithEmailAndPassword');
+
+    // Must NOT call createUserWithEmailAndPassword in login handler
+    assert.strictEqual(loginHandlerCode.includes('createUserWithEmailAndPassword'), false, 'Login must never auto-create an account');
+
+    // Must handle non-existent users and invalid credentials gracefully
+    assert.ok(loginHandlerCode.includes('auth/invalid-credential'), 'Login must handle auth/invalid-credential');
+    assert.ok(loginHandlerCode.includes('auth/user-not-found'), 'Login must handle auth/user-not-found');
+    assert.ok(loginHandlerCode.includes('auth/wrong-password'), 'Login must handle auth/wrong-password');
+  });
+
   console.log(`\n====================================================`);
   console.log(`Test Results: ${passed} passed, ${failed} failed`);
   console.log(`====================================================\n`);
