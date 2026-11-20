@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UniNotes — Academic Universe</title>
+  <meta name="description" content="UniNotes — A luxury monochrome 3D academic universe for engineering students. Rotating cylindrical ring of semester courses, unit-wise handwritten notes, and previous year question banks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,400&family=Geist+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap">
+
+  <style>
+    :root {
+      --u: calc(min(100vw, 160svh) / 1440);
+      --paper: #000000;
+      --paper-deep: #070707;
+      --surface: #0f0f0f;
+      --surface-elevated: #161616;
+      --ink: #ffffff;
+      --ink-soft: #a3a3a3;
+      --ink-muted: #737373;
+      --line: rgba(255, 255, 255, 0.16);
+      --line-strong: rgba(255, 255, 255, 0.35);
+      --accent: #ffffff;
+      --accent-glow: rgba(255, 255, 255, 0.35);
+      --world-color: #ffffff;
+      --world-on: #000000;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-elastic: cubic-bezier(.34, 1.56, .64, 1);
+      --serif: "Newsreader", "Playfair Display", Georgia, serif;
+      --mono: "Geist Mono", ui-monospace, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    @media (max-width: 820px) {
+      :root {
+        --u: calc(100vw / 390);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: clip;
+      max-width: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.home-active {
+      overflow: hidden;
+      overscroll-behavior: none;
+      height: 100svh;
+    }
+
+    /* Pure Deep Black Void */
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       1. CINEMATIC FULLSCREEN INTRO LOADER (BLACK & WHITE)
+       ========================================================================== */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4vh 5vw;
+      transition: opacity 0.9s var(--ease);
+      pointer-events: auto;
+    }
+
+    #loader.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-brand {
+      position: absolute;
+      top: 3.2vh;
+      left: 4vw;
+      font-family: var(--serif);
+      font-size: clamp(64px, 9vw, 150px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      display: flex;
+      white-space: nowrap;
+      user-select: none;
+      color: #ffffff;
+      transition: opacity 0.3s var(--ease);
+    }
+
+    .loader-char {
+      display: inline-block;
+      overflow: hidden;
+      padding-bottom: 0.05em;
+      margin-bottom: -0.05em;
+    }
+
+    .loader-char span {
+      display: inline-block;
+      transform: translateY(105%) rotate(8deg);
+      transition: transform 1s var(--ease);
+    }
+
+    .loader-char.revealed span {
+      transform: translateY(0) rotate(0deg);
+    }
+
+    .loader-dot {
+      color: #ffffff;
+      transition: opacity 0.5s ease;
+    }
+
+    .loader-bottom-right {
+      position: absolute;
+      bottom: 4vh;
+      right: 5vw;
+      text-align: right;
+    }
+
+    .loader-caption {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .loader-odometer-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      overflow: hidden;
+      height: clamp(80px, 12vw, 180px);
+    }
+
+    .loader-odometer {
+      font-family: var(--mono);
+      font-size: clamp(80px, 12vw, 180px);
+      line-height: 1;
+      letter-spacing: -0.09em;
+      display: flex;
+      color: #ffffff;
+      transform: translateY(105%);
+      transition: transform 0.9s var(--ease);
+    }
+
+    .loader-odometer.revealed {
+      transform: translateY(0);
+    }
+
+    .odometer-digit-col {
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.65s var(--ease);
+    }
+
+    .odometer-digit-col span {
+      height: clamp(80px, 12vw, 180px);
+      line-height: clamp(80px, 12vw, 180px);
+      text-align: center;
+    }
+
+    .loader-pct-symbol {
+      font-family: var(--mono);
+      font-size: clamp(32px, 5vw, 68px);
+      color: #ffffff;
+      margin-left: 6px;
+    }
+
+    .loader-skip-btn {
+      position: absolute;
+      bottom: 4vh;
+      left: 4vw;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--ink-soft);
+      transition: all 0.25s ease;
+    }
+
+    .loader-skip-btn:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ==========================================================================
+       2. TOP NAVIGATION (MONOCHROME)
+       ========================================================================== */
+    .site-nav {
+      position: relative;
+      z-index: 50;
+      height: calc(92 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 calc(46 * var(--u)) 0 calc(45 * var(--u));
+    }
+
+    .nav-wordmark {
+      font-family: var(--serif);
+      font-size: calc(40 * var(--u));
+      letter-spacing: -0.02em;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .wm-first {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .wm-rest {
+      opacity: 0;
+      color: var(--ink-soft);
+      transition: opacity 0.9s var(--ease);
+    }
+
+    .nav-links-right {
+      display: flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      font-family: var(--mono);
+      font-size: calc(13 * var(--u));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      opacity: 0;
+      transition: opacity 0.9s var(--ease);
+    }
+
+    .nav-links-right a {
+      position: relative;
+      padding-bottom: 3px;
+      transition: color 0.25s;
+    }
+
+    .nav-links-right a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s var(--ease);
+    }
+
+    .nav-links-right a:hover,
+    .nav-links-right a.active {
+      color: #ffffff;
+    }
+
+    .nav-links-right a:hover::after,
+    .nav-links-right a.active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-divider {
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .nav-back-btn {
+      position: relative;
+      overflow: hidden;
+      margin-left: calc(14 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 16px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+
+    .nav-back-btn:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-back-btn::after {
+      display: none !important;
+    }
+
+    .nav-back-btn .back-text {
+      display: inline-block;
+      width: 76px;
+      transform: translateX(10px);
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .nav-back-btn:hover .back-text {
+      opacity: 0;
+    }
+
+    .nav-back-btn .back-icon-box {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 28%;
+      background: rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s, border-right-color 0.3s;
+      font-style: normal;
+    }
+
+    .nav-back-btn:hover .back-icon-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      border-right-color: transparent;
+    }
+
+    .nav-back-btn .back-arrow {
+      opacity: 0.75;
+      transition: opacity 0.3s, transform 0.3s;
+      color: #ffffff;
+    }
+
+    .nav-back-btn:hover .back-arrow {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    /* ==========================================================================
+       VIEW: HOME STAGE
+       ========================================================================== */
+    .view-section {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease);
+      width: 100%;
+    }
+
+    .view-section.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    #view-home {
+      flex-direction: column;
+      height: calc(100svh - 92 * var(--u));
+    }
+
+    /* Top Sentence & Stats Row */
+    .stage-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: calc(40 * var(--u));
+      padding: calc(8 * var(--u)) calc(46 * var(--u)) calc(24 * var(--u)) calc(45 * var(--u));
+      z-index: 4;
+    }
+
+    .editorial-sentence {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: calc(43 * var(--u));
+      line-height: calc(48 * var(--u));
+      letter-spacing: -0.005em;
+      max-width: calc(820 * var(--u));
+      color: #ffffff;
+    }
+
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+      vertical-align: top;
+    }
+
+    .word-mask span {
+      display: inline-block;
+      transform: translateY(110%);
+      transition: transform 0.8s var(--ease), opacity 0.3s;
+    }
+
+    .sentence-entered .word-mask span {
+      transform: translateY(0);
+    }
+
+    /* Interactive Sentence Choices */
+    .choice-item {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .choice-marker {
+      position: absolute;
+      inset: 0.1em -0.12em -0.02em;
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease);
+      border-radius: 3px;
+      z-index: -1;
+    }
+
+    .choice-underline {
+      position: absolute;
+      bottom: 0.02em;
+      left: 0;
+      width: 100%;
+      height: max(2px, 0.05em);
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.8s var(--ease);
+    }
+
+    .sentence-entered .choice-underline {
+      transform: scaleX(1);
+    }
+
+    .choice-sup {
+      font-family: var(--serif);
+      font-size: max(11px, 0.34em);
+      vertical-align: top;
+      margin-left: 2px;
+      color: var(--ink-soft);
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .sentence-entered .choice-sup {
+      opacity: 1;
+    }
+
+    .editorial-sentence.is-hovering .word-mask span {
+      opacity: 0.25;
+    }
+
+    .choice-item.active-choice .choice-marker {
+      transform: scaleX(1);
+    }
+
+    .choice-item.active-choice .word-mask span {
+      color: #000000 !important;
+      opacity: 1 !important;
+    }
+
+    .choice-item.active-choice .choice-sup {
+      color: #000000;
+      opacity: 1;
+    }
+
+    /* Stats on Top-Right */
+    .stage-stats {
+      display: flex;
+      border-left: 1px solid var(--line);
+      padding-left: calc(36 * var(--u));
+      align-items: center;
+    }
+
+    .stat-col {
+      padding: 0 calc(26 * var(--u));
+      border-right: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    }
+
+    .stat-col:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .stat-num {
+      font-family: var(--serif);
+      font-size: calc(36 * var(--u));
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: calc(11 * var(--u));
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-top: calc(10 * var(--u));
+    }
+
+    /* ==========================================================================
+       WORLD FRAME (Rounded 3D Stage Panel - Monochrome)
+       ========================================================================== */
+    .world-frame {
+      flex: 1;
+      position: relative;
+      margin: 0 calc(16 * var(--u)) calc(22 * var(--u));
+      border-radius: calc(22 * var(--u));
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 1), inset 0 0 80px rgba(0, 0, 0, 0.9);
+      isolation: isolate;
+      overflow: hidden;
+      clip-path: inset(0 round calc(22 * var(--u)));
+      transition: clip-path 1.1s cubic-bezier(.5, 0, .1, 1);
+    }
+
+    .world-frame.is-open {
+      clip-path: inset(calc(-1 * var(--ft, 250px)) calc(-1 * var(--fr, 30px)) calc(-1 * var(--fb, 30px)) calc(-1 * var(--fl, 30px)) round 0px);
+      border-radius: 0;
+      overflow: visible;
+      z-index: 101;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    /* Monochrome Starfield Background Canvas */
+    .scene-canvas-wrap {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    .scene-canvas-wrap.revealed {
+      opacity: 1;
+    }
+
+    #cosmicCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Pure Black Vignette for Floor Stage Depth */
+    .cosmic-mist {
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: -4%;
+      height: 40%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(18%);
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 40%, transparent 80%);
+      transition: opacity 1.6s ease, transform 1.6s var(--ease);
+    }
+
+    .cosmic-mist.revealed {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
+
+    /* Floating White Motes / Particles */
+    .mote {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.45) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      animation: moteFloat ease-in-out infinite;
+    }
+
+    @keyframes moteFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+      20% { opacity: 0.9; }
+      50% { opacity: 0.55; transform: translate(14px, -9vh) scale(1); }
+      80% { opacity: 0.85; }
+      100% { opacity: 0; transform: translate(-6px, -20vh) scale(0.7); }
+    }
+
+    /* 3D Ring Wall & Lens */
+    .ring-wall {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      cursor: grab;
+      touch-action: pinch-zoom;
+      user-select: none;
+    }
+
+    .ring-wall.is-grabbing {
+      cursor: grabbing;
+    }
+
+    .ring-lens {
+      position: absolute;
+      inset: -100vh 0;
+      perspective: 760px;
+      perspective-origin: 50% 50%;
+      pointer-events: none;
+    }
+
+    .ring-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      pointer-events: auto;
+    }
+
+    /* 3D Cards in Ring */
+    .ring-card {
+      position: absolute;
+      top: -80px;
+      height: 160px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      opacity: 0;
+      text-decoration: none;
+    }
+
+    .card-tilt-wrap {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* White Glowing Hover Frame */
+    .card-frame {
+      position: absolute;
+      inset: -9px;
+      border-radius: 24px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 30px 60px -20px rgba(255, 255, 255, 0.4), 0 0 20px rgba(255, 255, 255, 0.2);
+      clip-path: inset(0 100% 0 0 round 24px);
+      transition: clip-path 0.55s var(--ease);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .ring-card:hover .card-frame {
+      clip-path: inset(0 0 0 0 round 24px);
+    }
+
+    /* ==========================================================================
+       MONOCHROME ACADEMIC NOTE SHEET CARD FACE
+       ========================================================================== */
+    .card-face.note-sheet-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 3.5px solid #ffffff;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 1);
+      -webkit-box-reflect: below 10px linear-gradient(transparent 55%, rgba(255, 255, 255, 0.16));
+      display: flex;
+      flex-direction: column;
+      padding: 11px 13px 12px;
+      text-align: left;
+      user-select: none;
+    }
+
+    /* Minimal Subtle Graph Grid on Jet Black */
+    .sheet-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 14px 14px;
+      pointer-events: none;
+    }
+
+    /* Header Row */
+    .sheet-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sheet-header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sheet-dept {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: #a3a3a3;
+      text-transform: uppercase;
+    }
+
+    .sheet-unit-pill {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-transform: uppercase;
+    }
+
+    /* Title Row */
+    .sheet-title-row {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 6px;
+    }
+
+    .sheet-title {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-topic {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: #a3a3a3;
+      letter-spacing: 0.06em;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Note Content Body */
+    .sheet-notes-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      line-height: 1.4;
+      color: #d4d4d4;
+      overflow: hidden;
+    }
+
+    .sheet-notes-body .hl {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sheet-notes-body .dim {
+      color: #737373;
+    }
+
+    .sheet-notes-body .math {
+      color: #e5e5e5;
+      font-style: italic;
+    }
+
+    /* Footer Stamp */
+    .sheet-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      padding-top: 3px;
+      font-family: var(--mono);
+      font-size: 8px;
+      color: #737373;
+    }
+
+    .sheet-stamp {
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .card-chip {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #000000;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: opacity 0.25s;
+    }
+
+    .ring-card:hover .card-chip {
+      opacity: 0;
+    }
+
+    .card-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+    }
+
+    .card-label-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 6;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      clip-path: inset(0 100% 0 0 round 12px);
+      transition: clip-path 0.5s var(--ease) 50ms;
+    }
+
+    .ring-card:hover .card-label-bar {
+      clip-path: inset(0 0 0 0 round 12px);
+    }
+
+    .card-bar-left {
+      min-width: 0;
+    }
+
+    .card-bar-cat {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-bottom: 1px;
+    }
+
+    .card-bar-title {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-bar-arrow {
+      font-size: 16px;
+      margin-left: 8px;
+      transform: translate(-6px, 6px);
+      transition: transform 0.5s var(--ease-elastic) 0.15s;
+    }
+
+    .ring-card:hover .card-bar-arrow {
+      transform: translate(0, 0);
+    }
+
+    .card-dim-overlay {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    /* Pointer Preview Card */
+    #cursorPreviewCard {
+      position: fixed;
+      z-index: 150;
+      width: 280px;
+      border-radius: 16px;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.25s, transform 0.35s var(--ease);
+    }
+
+    #cursorPreviewCard.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .preview-card-media {
+      padding: 14px 16px;
+      position: relative;
+      background: #050505;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    .preview-note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .preview-note-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+    }
+
+    .preview-note-pages {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #ffffff;
+    }
+
+    .preview-note-snippet {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.45;
+      color: #a3a3a3;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-card-meta {
+      padding: 12px 16px 14px;
+    }
+
+    .preview-meta-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .preview-meta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+    }
+
+    .preview-meta-blurb {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* ==========================================================================
+       VIEW: VAULT / SEMESTERS RESOURCE EXPLORER (MONOCHROME)
+       ========================================================================== */
+    #view-vault {
+      flex-direction: column;
+      min-height: calc(100svh - 92 * var(--u));
+      padding-bottom: 60px;
+    }
+
+    .vault-hero-panel {
+      position: relative;
+      margin: calc(-15 * var(--u)) calc(22 * var(--u)) 0 calc(24 * var(--u));
+      min-height: calc(716 * var(--u));
+      border-radius: calc(24 * var(--u));
+      clip-path: inset(0 round calc(24 * var(--u)));
+      background: #080808;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(60 * var(--u)) calc(30 * var(--u)) calc(40 * var(--u));
+    }
+
+    .vault-headline {
+      text-align: center;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: calc(72 * var(--u));
+      line-height: calc(70 * var(--u));
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      margin-bottom: calc(20 * var(--u));
+      text-shadow: 0 0 35px rgba(255, 255, 255, 0.4);
+    }
+
+    .vault-subhead {
+      font-size: calc(15 * var(--u));
+      color: var(--ink-soft);
+      max-width: 650px;
+      text-align: center;
+      margin-bottom: calc(36 * var(--u));
+    }
+
+    /* Interactive Semester Tabs */
+    .sem-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: calc(34 * var(--u));
+      z-index: 10;
+    }
+
+    .sem-pill-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .sem-pill-btn:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sem-pill-btn.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Search Box */
+    .vault-search-wrap {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      margin-bottom: calc(34 * var(--u));
+      z-index: 10;
+    }
+
+    .vault-search-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background: #0f0f0f;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px 18px;
+      transition: all 0.3s ease;
+    }
+
+    .vault-search-box:focus-within {
+      border-color: #ffffff;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+    }
+
+    .vault-search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      padding: 10px 0;
+    }
+
+    .vault-search-box input::placeholder {
+      color: #737373;
+    }
+
+    /* Resource Cards Grid */
+    .vault-grid {
+      width: 100%;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .vault-card {
+      background: #0d0d0d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s var(--ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .vault-card:hover {
+      border-color: #ffffff;
+      box-shadow: 0 10px 30px -10px rgba(255, 255, 255, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .vc-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .vc-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .vc-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 500;
+      color: #ffffff;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .vc-meta {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+    }
+
+    .vc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 14px;
+      gap: 8px;
+    }
+
+    .vc-btn-open {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #000000;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s;
+    }
+
+    .vc-btn-open:hover {
+      background: #d4d4d4;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
+    }
+
+    .vc-social-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vc-social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      transition: all 0.2s;
+    }
+
+    .vc-social-btn:hover,
+    .vc-social-btn.is-active {
+      color: #000000;
+      border-color: #ffffff;
+      background: #ffffff;
+    }
+
+    /* Modal / Drawer for Subject Exploration */
+    #subjectDrawer {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #subjectDrawer.is-open {
+      display: flex;
+    }
+
+    .drawer-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .drawer-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      background: #0a0a0a;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 50px rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .dh-title-wrap h3 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .dh-title-wrap p {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .drawer-close:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .unit-accordion-item {
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .unit-header-btn {
+      width: 100%;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .unit-header-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .unit-body-links {
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pdf-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      transition: all 0.2s;
+    }
+
+    .pdf-link-row:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .pdf-link-row:hover .pdf-btn-tag {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .pdf-btn-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #ffffff;
+      border: 1px solid #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE RULES (Mobile <= 820px)
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .site-nav {
+        height: 64px;
+        padding: 0 16px;
+      }
+      .nav-wordmark {
+        font-size: 24px;
+      }
+      .nav-links-right {
+        font-size: 11px;
+        gap: 7px;
+      }
+      .stage-top-row {
+        grid-template-columns: 1fr;
+        row-gap: 14px;
+        padding: 4px 16px 16px;
+      }
+      .editorial-sentence {
+        font-size: clamp(24px, 6.8vw, 30px);
+        line-height: 1.15;
+      }
+      .stage-stats {
+        border-left: none;
+        padding-left: 0;
+        gap: 16px;
+      }
+      .stat-col {
+        padding: 0 12px 0 0;
+        border-right: 1px solid var(--line);
+      }
+      .stat-num {
+        font-size: 24px;
+      }
+      .stat-label {
+        font-size: 10px;
+      }
+      .world-frame {
+        margin: 0 10px 10px;
+        border-radius: 20px;
+      }
+      .vault-headline {
+        font-size: 44px;
+        line-height: 42px;
+      }
+      .vault-hero-panel {
+        margin: 0 10px;
+        padding: 30px 14px;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="home-active">
+
+  <!-- 1. FULLSCREEN INTRO LOADER -->
+  <div id="loader" role="dialog" aria-modal="true" aria-label="Loading UniNotes">
+    <div class="loader-brand" id="loaderBrand">
+      <span class="loader-char"><span>U</span></span>
+      <span class="loader-char"><span>n</span></span>
+      <span class="loader-char"><span>i</span></span>
+      <span class="loader-char"><span>N</span></span>
+      <span class="loader-char"><span>o</span></span>
+      <span class="loader-char"><span>t</span></span>
+      <span class="loader-char"><span>e</span></span>
+      <span class="loader-char"><span>s</span></span>
+    </div>
+
+    <div class="loader-bottom-right">
+      <div class="loader-caption" id="loaderCaption"></div>
+      <div class="loader-odometer-wrap">
+        <div class="loader-odometer" id="odometer">
+          <div class="odometer-digit-col" id="colHundreds">
+            <span>0</span><span>1</span>
+          </div>
+          <div class="odometer-digit-col" id="colTens">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+          </div>
+          <div class="odometer-digit-col" id="colUnits">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+          </div>
+        </div>
+        <span class="loader-pct-symbol">%</span>
+      </div>
+    </div>
+
+    <button type="button" class="loader-skip-btn" id="skipLoaderBtn" title="Skip Intro">↗</button>
+  </div>
+
+  <!-- 2. TOP NAVIGATION -->
+  <header class="site-nav">
+    <a href="#home" class="nav-wordmark" id="navWordmark" aria-label="UniNotes Home">
+      <span class="wm-first" id="navWmFirst">UniNotes</span>
+      <span class="wm-rest" id="navWmRest">&nbsp;Academic.</span>
+    </a>
+
+    <nav class="nav-links-right" id="navLinksRight" aria-label="Primary site navigation">
+      <a href="#home" id="navLinkHome" class="active" data-go="home">Explore</a>
+      <span class="nav-divider">/</span>
+      <a href="#vault" id="navLinkVault" data-go="vault">Semesters</a>
+      <a href="planet-jumping.html" class="nav-back-btn group" id="navBackBtn" aria-label="Back">
+        <span class="back-text">Back</span>
+        <i class="back-icon-box" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="back-arrow">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+        </i>
+      </a>
+    </nav>
+  </header>
+
+  <!-- 3. VIEW ONE: HOME (3D CYLINDRICAL RING & SENTENCE) -->
+  <main class="view-section active" id="view-home">
+    <div class="stage-top-row">
+      <div class="editorial-sentence" id="editorialSentence">
+        <span class="word-mask"><span>Your</span></span>
+        <span class="word-mask"><span>universe</span></span>
+        <span class="word-mask"><span>of</span></span>
+        <span class="choice-item" data-world="explore" data-target="vault">
+          <span class="choice-marker"></span>
+          <span class="word-mask"><span>knowledge</span></span><span class="choice-sup">⁰¹</span><span class="word-mask"><span>,</span></span>
+          <span class="choice-underline"></span>
+        </span>
+        <br>
+        <span class="word-mask"><span>curated</span></span>
+        <span class="word-mask"><span>notes</span></span>
+        <span class="word-mask"><span>for</span></span>
+        <span class="choice-item" data-world="semesters" data-target="vault">
+          <span class="choice-marker"></span>
+          <span class="word-mask"><span>semesters</span></span><span class="choice-sup">⁰²</span>
+          <span class="choice-underline"></span>
+        </span>
+        <span class="word-mask"><span>and</span></span>
+        <span class="word-mask"><span>verified</span></span>
+        <br>
+        <span class="word-mask"><span>study</span></span>
+        <span class="word-mask"><span>toolkits</span></span>
+        <span class="word-mask"><span>for</span></span>
+        <span class="choice-item" data-world="resources" data-target="vault">
+          <span class="choice-marker"></span>
+          <span class="word-mask"><span>resources</span></span><span class="choice-sup">⁰³</span><span class="word-mask"><span>.</span></span>
+          <span class="choice-underline"></span>
+        </span>
+        <span class="word-mask"><span>Or</span></span>
+        <span class="word-mask"><span>just</span></span>
+        <span class="choice-item" data-world="ai" data-target="ai">
+          <span class="choice-marker"></span>
+          <span class="word-mask"><span>ask&nbsp;UniAI</span></span><span class="choice-sup">⁰⁴</span><span class="word-mask"><span>.</span></span>
+          <span class="choice-underline"></span>
+        </span>
+      </div>
+
+      <!-- Stats on Top-Right -->
+      <div class="stage-stats">
+        <div class="stat-col" id="statCol1">
+          <div class="stat-num">16+</div>
+          <div class="stat-label">SUBJECTS</div>
+        </div>
+        <div class="stat-col" id="statCol2">
+          <div class="stat-num">880+</div>
+          <div class="stat-label">RESOURCES</div>
+        </div>
+        <div class="stat-col" id="statCol3">
+          <div class="stat-num">45.2K</div>
+          <div class="stat-label">DOWNLOADS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rounded World Frame containing 3D Ring -->
+    <div class="world-frame is-open" id="worldFrame">
+      <div class="scene-canvas-wrap" id="sceneCanvasWrap">
+        <canvas id="cosmicCanvas"></canvas>
+      </div>
+
+      <div class="cosmic-mist" id="cosmicMist"></div>
+      <div id="motesContainer"></div>
+
+      <!-- 3D Ring Wall -->
+      <div class="ring-wall" id="ringWall">
+        <div class="ring-lens" id="ringLens">
+          <div class="ring-center" id="ringCenter">
+            <!-- 16 Academic Cards generated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. VIEW TWO: VAULT / SEMESTERS RESOURCE EXPLORER -->
+  <section class="view-section" id="view-vault">
+    <div class="vault-hero-panel">
+      <h2 class="vault-headline">Curated Knowledge.<br>From Foundations to Mastery.</h2>
+      <p class="vault-subhead">Explore official AKTU syllabus unit-wise handwritten lecture notes, previous year question papers (PYQs), and solved DPPs.</p>
+
+      <!-- Semester Filter Pills -->
+      <div class="sem-pills-row" id="semFilterRow">
+        <button type="button" class="sem-pill-btn active" data-sem="all">All Semesters</button>
+        <button type="button" class="sem-pill-btn" data-sem="3">Semester 3</button>
+        <button type="button" class="sem-pill-btn" data-sem="4">Semester 4</button>
+        <button type="button" class="sem-pill-btn" data-sem="core">Core CS</button>
+        <button type="button" class="sem-pill-btn" data-sem="math">Mathematics</button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="vault-search-wrap">
+        <div class="vault-search-box">
+          <span style="color:#ffffff; margin-right:12px;">🔍</span>
+          <input type="text" id="vaultSearchInput" placeholder="Search by subject, code, or unit (e.g. 'DSA', 'KCS-301', 'Trees')...">
+        </div>
+      </div>
+
+      <!-- Resource Cards Grid -->
+      <div class="vault-grid" id="vaultCardsGrid">
+        <!-- Generated Dynamically from Academic Data -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Pointer Preview Card for Sentence Hover -->
+  <div id="cursorPreviewCard">
+    <div class="preview-card-media" id="previewMedia">
+      <div class="preview-note-header">
+        <span class="preview-note-badge" id="previewNoteBadge">AKTU LECTURE NOTE</span>
+        <span class="preview-note-pages" id="previewNotePages">5 UNITS · VERIFIED</span>
+      </div>
+      <div class="preview-note-snippet" id="previewNoteSnippet">
+        <span style="color:#ffffff;">// Unit-wise lecture notes & verified solutions</span><br>
+        Direct PDF downloads via high-speed educational CDN.
+      </div>
+    </div>
+    <div class="preview-card-meta">
+      <div class="preview-meta-tag" id="previewTag">
+        <span class="preview-meta-dot" id="previewDot"></span>
+        <span id="previewTagText">CORE CS · DSA</span>
+      </div>
+      <p class="preview-meta-blurb" id="previewBlurb">
+        Complete unit-wise lecture notes and AKTU previous year question papers.
+      </p>
+    </div>
+  </div>
+
+  <!-- Subject Units Drawer Modal -->
+  <div id="subjectDrawer" role="dialog" aria-modal="true" aria-label="Subject Resources">
+    <div class="drawer-scrim" id="drawerScrim"></div>
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <div class="dh-title-wrap">
+          <h3 id="drawerTitle">Subject Name</h3>
+          <p id="drawerCode">KCS-301 · 6 Resources</p>
+        </div>
+        <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody">
+        <!-- Units Accordion populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. JAVASCRIPT ENGINE (3D CYLINDRICAL RING & MONOCHROME THEME) -->
+  <script>
+    (function() {
+      "use strict";
+
+      // 16 ACADEMIC SUBJECTS (BLACK & WHITE THEME)
+      const ACADEMIC_SUBJECTS = [
+        {
+          id: "dsa",
+          title: "Data Structures & Algorithms",
+          code: "KCS-301",
+          sem: "3",
+          category: "CORE CS",
+          icon: "🌳",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 1: Linked Lists, Stacks & Queue Structures",
+          snippet: `<div class="hl">// Singly Linked List Insertion: O(1)</div><div>Node* n = new Node(val);</div><div>n->next = head; head = n;</div><div class="dim">/* Search: O(n) | Deletion: O(1) */</div><div class="hl">Stack: LIFO | Queue: FIFO (Ring Buffer)</div>`,
+          units: [
+            { name: "Unit 1: Introduction, Arrays & Linked Lists", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" },
+            { name: "Unit 2: Stacks & Queues (Implementation & Apps)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 3: Trees, Binary Search Trees & AVL", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 4: Graphs & Shortest Path (Dijkstra, Prim)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: Searching, Sorting & Hashing", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "DSA Previous Year Questions (5-Year Solved)", type: "Question Bank", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "coa",
+          title: "Computer Organization & Architecture",
+          code: "KCS-302",
+          sem: "3",
+          category: "HARDWARE",
+          icon: "💻",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 2: ALU, Booth's Algo & Bus Interconnect",
+          snippet: `<div class="hl">ALU Control Cycle Micro-ops:</div><div>Fetch: PC -> MAR | RAM[MAR] -> MBR</div><div>Decode: MBR -> IR | PC = PC + 1</div><div class="hl">Booth: if (Q0, Q-1 == 10) A = A - M</div><div class="dim">Cache: Direct, 2-Way Set Associative</div>`,
+          units: [
+            { name: "Unit 1: Introduction to Architecture & Bus Structure", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: ALU & Booth's Multiplication Algorithm", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 3: Control Unit & Microprogramming", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 4: Memory Hierarchy & Cache Mapping", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 5: I/O Organization & Interrupt Handling", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "COA Solved PYQs (AKTU 2021-2024)", type: "Question Bank", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        },
+        {
+          id: "os",
+          title: "Operating Systems",
+          code: "KCS-401",
+          sem: "4",
+          category: "SYSTEMS",
+          icon: "⚙️",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 2: Process Scheduling & Banker's Algo",
+          snippet: `<div class="hl">States: [New]->[Ready]<->[Running]->[Term]</div><div>Semaphore: wait(S) { while(S<=0); S--; }</div><div>signal(S) { S++; }</div><div class="hl">Banker's: Need[i][j] = Max - Alloc</div><div class="dim">Safety Algorithm: Safe State Check</div>`,
+          units: [
+            { name: "Unit 1: OS Principles, Dual Mode & System Calls", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 2: Process Scheduling & Synchronization", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 3: Deadlocks — Banker's Algorithm & Detection", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 4: Memory Management & Paging", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" },
+            { name: "Unit 5: File Systems & Disk Scheduling (SCAN, C-LOOK)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" }
+          ]
+        },
+        {
+          id: "dstl",
+          title: "Discrete Structures & Theory of Logic",
+          code: "KCS-303",
+          sem: "3",
+          category: "MATHEMATICS",
+          icon: "🔢",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/10,
+          topicTitle: "Unit 1: Relations, Posets & Hasse Diagrams",
+          snippet: `<div class="hl">Equivalence: Reflexive + Symm + Transitive</div><div>POSET (S, ≤): Partial Order Set</div><div>Hasse Diagram: Directed acyclic reduction</div><div class="math">Lattice: ∀ a,b ∈ L ∃ (a ∧ b) & (a ∨ b)</div><div class="dim">Boolean Algebra: Dual Principles</div>`,
+          units: [
+            { name: "Unit 1: Set Theory, Relations & POSETS", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 2: Algebraic Structures & Groups", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 3: Lattices & Boolean Algebra", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 4: Propositional Logic & Inference Rules", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" },
+            { name: "Unit 5: Recurrence Relations & Generating Functions", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" }
+          ]
+        },
+        {
+          id: "maths4",
+          title: "Engineering Mathematics IV",
+          code: "KAS-302",
+          sem: "3",
+          category: "MATHEMATICS",
+          icon: "📐",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 1: Partial Diff Equations & Wave Equations",
+          snippet: `<div class="math">∂²u/∂t² = c² (∂²u/∂x²) [1D Wave PDE]</div><div class="math">∂u/∂t = c² (∂²u/∂x²) [1D Heat Diffusion]</div><div>Separation of Variables: u(x,t) = X(x)·T(t)</div><div class="hl">Normal Dist: f(x) = (1/σ√2π) e^(-z²/2)</div><div class="dim">Chi-Square Test: χ² = Σ(O - E)² / E</div>`,
+          units: [
+            { name: "Unit 1: Partial Differential Equations", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 2: Wave & Heat Equations (PDE Applications)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" },
+            { name: "Unit 3: Statistical Techniques & Moments", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 4: Probability Distributions (Binomial, Poisson, Normal)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 5: Sampling, Hypothesis Testing & Chi-Square", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        },
+        {
+          id: "python",
+          title: "Python Programming",
+          code: "KCS-402",
+          sem: "4",
+          category: "PROGRAMMING",
+          icon: "🐍",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 3: Functional & Object-Oriented Python",
+          snippet: `<div class="hl">def quick_sort(arr):</div><div>&nbsp;if len(arr) &lt;= 1: return arr</div><div>&nbsp;p = arr[0]</div><div>&nbsp;return quick_sort([x for x in arr[1:] if x &lt; p]) + [p] + ...</div><div class="dim">OOP: class Student: def __init__(self): ...</div>`,
+          units: [
+            { name: "Unit 1: Fundamentals of Python & Flow Control", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: Functions, Scopes & String Manipulations", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 3: Data Structures (Lists, Tuples, Dicts, Sets)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 4: OOP in Python — Classes, Inheritance, Polymorphism", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: File I/O, Exceptions & Standard Libraries", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "tafl",
+          title: "Theory of Automata & Formal Languages",
+          code: "KCS-403",
+          sem: "4",
+          category: "CORE CS",
+          icon: "🤖",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 3/2,
+          topicTitle: "Unit 1: Finite Automata & Regular Grammars",
+          snippet: `<div class="hl">DFA Tuple: M = (Q, Σ, δ, q₀, F)</div><div>Transition: δ(q, a) ∈ Q (Single deterministic state)</div><div>Pumping Lemma: w = xyz, |xy| ≤ p, |y| ≥ 1</div><div class="math">L = { aⁿ bⁿ | n ≥ 1 } (Context Free Language)</div><div class="dim">Turing Machine: Tape Head Transitions</div>`,
+          units: [
+            { name: "Unit 1: Finite Automata (DFA, NFA, Epsilon-NFA)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 2: Regular Expressions & Pumping Lemma", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 3: Context-Free Grammars & Pushdown Automata", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 4: Turing Machines & Halting Problem", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 5: Decidability & Post Correspondence Problem", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        },
+        {
+          id: "java",
+          title: "Java Programming",
+          code: "KCS-451",
+          sem: "4",
+          category: "PROGRAMMING",
+          icon: "☕",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 3/2,
+          topicTitle: "Unit 3: Multithreading & Exception Hierarchy",
+          snippet: `<div class="hl">class WorkerThread extends Thread {</div><div>&nbsp;public synchronized void run() {</div><div>&nbsp;&nbsp;try { wait(); } catch(Exception e){}</div><div>&nbsp;}</div><div class="dim">Collections: HashMap, ArrayList, TreeSet</div>`,
+          units: [
+            { name: "Unit 1: Java Basics & OOP Constructs", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: Inheritance, Interfaces & Packages", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 3: Exception Handling & Multithreading", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 4: Java Collections & Generics Framework", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: Event Handling & AWT/Swing", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "cyber",
+          title: "Cyber Security",
+          code: "KNC-301",
+          sem: "3",
+          category: "SECURITY",
+          icon: "🛡️",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 1: CIA Triad, RSA & Threat Modeling",
+          snippet: `<div class="hl">CIA Triad: Confidentiality, Integrity, Avail</div><div>RSA: Public Key (e, n), Private Key (d, n)</div><div class="math">Ciphertext C = Mᵉ mod n | M = Cᵈ mod n</div><div>Firewall: Stateful Packet Inspection</div><div class="dim">IT Act 2000: Sec 65, 66 Cyber Offenses</div>`,
+          units: [
+            { name: "Unit 1: Introduction to Cyber Security & Threats", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: Cyber Offenses, Social Engineering & Botnets", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 3: Cybercrime in Mobile & Wireless Devices", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 4: Tools & Methods Used in Cybercrime", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: Cyber Law & IT Act 2000", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "dsd",
+          title: "Digital System Design",
+          code: "KEC-302",
+          sem: "3",
+          category: "HARDWARE",
+          icon: "💾",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 1: K-Map Minimization & Sequential Logic",
+          snippet: `<div class="hl">K-Map 4-Var: Gray Code order 00, 01, 11, 10</div><div>Prime Implicant: Largest power-of-2 group</div><div>JK Flip-Flop: Q(t+1) = J·Q' + K'·Q</div><div class="dim">Toggle condition: J=1, K=1 (T-FF)</div><div class="hl">Registers: PISO, SIPO, SISO, PIPO</div>`,
+          units: [
+            { name: "Unit 1: Logic Simplification & K-Maps", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 2: Combinational Logic (MUX, DEMUX, Encoders)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 3: Sequential Logic (Flip-Flops & Registers)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 4: Synchronous & Asynchronous Counters", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 5: Logic Families (TTL, CMOS) & Semiconductor Memory", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        },
+        {
+          id: "tc",
+          title: "Technical Communication",
+          code: "KAS-301",
+          sem: "3",
+          category: "HUMANITIES",
+          icon: "🗣️",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/10,
+          topicTitle: "Unit 2: 7 Cs of Writing & Technical Reports",
+          snippet: `<div class="hl">7 Cs: Clear, Concise, Concrete, Correct, ...</div><div>Report Layout: Letter of Transmittal, Abstract,</div><div>Introduction, Methodology, Recommendations</div><div class="dim">Paralinguistic: Pitch, Pace, Inflection</div><div class="hl">Group Discussion: Active Listening & Leadership</div>`,
+          units: [
+            { name: "Unit 1: Fundamentals of Technical Communication", type: "Lecture Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: Technical Writing, Grammar & Editing", type: "Lecture Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 3: Technical Proposals, Reports & Research Papers", type: "Lecture Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 4: Nuances of Speech Delivery & Interviews", type: "Lecture Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: Group Discussion & Presentation Strategies", type: "Lecture Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "uhv",
+          title: "Universal Human Values",
+          code: "KVE-301",
+          sem: "3",
+          category: "ETHICS",
+          icon: "🕊️",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/10,
+          topicTitle: "Unit 2: Harmony in the 'Self' & the 'Body'",
+          snippet: `<div class="hl">Human Being: Co-existence of 'I' & 'Body'</div><div>Need of 'I': Happiness (Continuous/Qualitative)</div><div>Need of Body: Physical Facility (Quantitative)</div><div class="dim">Activities: Desire, Thought, Expectation</div><div class="hl">4 Orders: Material, Bio, Animal, Human</div>`,
+          units: [
+            { name: "Unit 1: Course Introduction — Need & Basic Guidelines", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 2: Harmony in the Human Being (Self & Body)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 3: Harmony in Family & Society (Trust & Respect)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" },
+            { name: "Unit 4: Harmony in Nature & Cosmic Existence", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 5: Implications of Holistic Understanding", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" }
+          ]
+        },
+        {
+          id: "electronics",
+          title: "Electronics Engineering",
+          code: "KOE-301",
+          sem: "3",
+          category: "ELECTRONICS",
+          icon: "🔌",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/10,
+          topicTitle: "Unit 2: Transistor Biasing & Op-Amp Circuits",
+          snippet: `<div class="hl">PN Diode: V_cutin = 0.7V (Si), 0.3V (Ge)</div><div>BJT Relations: I_E = I_B + I_C | I_C = β·I_B</div><div>Op-Amp Ideal: R_in=∞, R_out=0, Open Gain=∞</div><div class="math">Inverting Amplifier: V_out = -(R_f / R_1)·V_in</div><div class="dim">Negative Feedback: Gain Stabilization</div>`,
+          units: [
+            { name: "Unit 1: PN Junction Diode & Applications (Rectifiers)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7d76bba2-dc21-4853-becf-ee7eaba21c9a.pdf" },
+            { name: "Unit 2: Bipolar Junction Transistors (BJT Configurations)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/06e906e2-4ad4-4690-8433-019f60d5af73.pdf" },
+            { name: "Unit 3: Field Effect Transistors (JFET, MOSFET)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/436362/66c17bda-3a23-4654-868c-a3b876c3445b.pdf" },
+            { name: "Unit 4: Operational Amplifiers (Op-Amps) & Feedback", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/6f69a7eb-6a26-480f-9be2-b9ef486e0ba1.pdf" },
+            { name: "Unit 5: Electronic Instrumentation & Digital Multimeters", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" }
+          ]
+        },
+        {
+          id: "energy",
+          title: "Energy Science & Engineering",
+          code: "KOE-302",
+          sem: "3",
+          category: "APPLIED SCIENCE",
+          icon: "⚡",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 2: Solar PV & Renewable Energy Audits",
+          snippet: `<div class="hl">Solar PV: Photovoltaic Effect in Si Cell</div><div>Fill Factor: FF = (V_mp · I_mp) / (V_oc · I_sc)</div><div>Wind Power: P = 0.5 · ρ · A · v³ · C_p</div><div class="dim">Betz Limit: Max theoretical efficiency = 59.3%</div><div class="hl">Energy Audit: Preliminary vs Detailed</div>`,
+          units: [
+            { name: "Unit 1: Energy Resources & Energy Consumption Trends", type: "Lecture Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 2: Solar Energy & Photovoltaic Technologies", type: "Lecture Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 3: Wind & Biomass Energy Systems", type: "Lecture Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" },
+            { name: "Unit 4: Nuclear Energy & Environmental Impacts", type: "Lecture Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 5: Energy Conservation & Green Auditing", type: "Lecture Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" }
+          ]
+        },
+        {
+          id: "aiml",
+          title: "Artificial Intelligence & ML",
+          code: "KCS-051",
+          sem: "4",
+          category: "ADVANCED CS",
+          icon: "🧠",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "Unit 2: A* Search, Heuristics & Neural Nets",
+          snippet: `<div class="hl">A* Evaluation: f(n) = g(n) + h(n)</div><div>Admissible: h(n) ≤ h*(n) (Never overestimates)</div><div>Perceptron: y = step(Σ wᵢ·xᵢ + b)</div><div class="math">Backprop: Δw = -η · (∂E / ∂w)</div><div class="dim">Minimax with Alpha-Beta Pruning: α ≥ β cut</div>`,
+          units: [
+            { name: "Unit 1: Intelligent Agents & State Space Search", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/45f6c6eb-6c84-4db4-be85-a7f45e863948.pdf" },
+            { name: "Unit 2: Heuristic Search (A*, AO* & Hill Climbing)", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/a2fa494b-b8e2-4107-97c0-f2b0129f2152.pdf" },
+            { name: "Unit 3: Knowledge Representation & First-Order Logic", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "Unit 4: Machine Learning Foundations (Supervised & Unsupervised)", type: "Handwritten Notes", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Unit 5: Artificial Neural Networks & Deep Learning Intro", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        },
+        {
+          id: "pyqs",
+          title: "Master AKTU PYQ Archive",
+          code: "AKTU-ALL",
+          sem: "all",
+          category: "EXAM BANK",
+          icon: "📚",
+          color: "#ffffff",
+          onColor: "#000000",
+          aspect: 16/9,
+          topicTitle: "AKTU Solved Question Papers (2021-2024)",
+          snippet: `<div class="hl">Section A: 10 Short Compulsory (20 Marks)</div><div>Section B: 3 out of 5 Detailed (30 Marks)</div><div>Section C: 5 Long Analytical Units (50 Marks)</div><div class="dim">Repeated: AVL Rotations, Banker's, Booth's</div><div class="hl">Verified Model Answer Solutions Included</div>`,
+          units: [
+            { name: "AKTU 2024 Even Semester Solved Papers", type: "Solved PYQ", link: "https://cdn-wl-assets.classplus.co/production/436362/18ee6fab-90c1-41e6-8e3d-4f4ca6dc3356.pdf" },
+            { name: "AKTU 2023 Odd Semester Solved Papers", type: "Solved PYQ", link: "https://cdn-wl-assets.classplus.co/production/436362/7fbe3a9e-f737-471c-aa6a-3d86962eab6b.pdf" },
+            { name: "AKTU 2022 Comprehensive Question Bank", type: "Solved PYQ", link: "https://cdn-wl-assets.classplus.co/production/436362/af844956-b937-4e26-9690-dfc625a7ac08.pdf" },
+            { name: "Important Repeat Questions & Expected 10-Markers", type: "Handwritten Notes", link: "https://ali-cdn-wl-assets.classplus.co/production/single/mvxiz/02ca8ecd-4cc9-4dd0-8ceb-d21eb2219a19.pdf" }
+          ]
+        }
+      ];
+
+      // DOM ELEMENTS
+      const loader = document.getElementById('loader');
+      const loaderBrand = document.getElementById('loaderBrand');
+      const loaderChars = loader.querySelectorAll('.loader-char');
+      const loaderCaption = document.getElementById('loaderCaption');
+      const odometer = document.getElementById('odometer');
+      const colHundreds = document.getElementById('colHundreds');
+      const colTens = document.getElementById('colTens');
+      const colUnits = document.getElementById('colUnits');
+      const skipLoaderBtn = document.getElementById('skipLoaderBtn');
+      const navWordmark = document.getElementById('navWordmark');
+      const navWmFirst = document.getElementById('navWmFirst');
+      const navWmRest = document.getElementById('navWmRest');
+      const navLinksRight = document.getElementById('navLinksRight');
+      const worldFrame = document.getElementById('worldFrame');
+      const sceneCanvasWrap = document.getElementById('sceneCanvasWrap');
+      const cosmicMist = document.getElementById('cosmicMist');
+      const cosmicCanvas = document.getElementById('cosmicCanvas');
+      const ringCenter = document.getElementById('ringCenter');
+      const ringWall = document.getElementById('ringWall');
+      const ringLens = document.getElementById('ringLens');
+      const motesContainer = document.getElementById('motesContainer');
+      const editorialSentence = document.getElementById('editorialSentence');
+      const statCol1 = document.getElementById('statCol1');
+      const statCol2 = document.getElementById('statCol2');
+      const statCol3 = document.getElementById('statCol3');
+      const cursorPreviewCard = document.getElementById('cursorPreviewCard');
+      const previewTagText = document.getElementById('previewTagText');
+      const previewDot = document.getElementById('previewDot');
+      const previewBlurb = document.getElementById('previewBlurb');
+      const previewNoteBadge = document.getElementById('previewNoteBadge');
+      const previewNotePages = document.getElementById('previewNotePages');
+      const previewNoteSnippet = document.getElementById('previewNoteSnippet');
+      const subjectDrawer = document.getElementById('subjectDrawer');
+      const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+      const drawerScrim = document.getElementById('drawerScrim');
+      const drawerTitle = document.getElementById('drawerTitle');
+      const drawerCode = document.getElementById('drawerCode');
+      const drawerBody = document.getElementById('drawerBody');
+
+      // STATE
+      let formation = 0;
+      let expansion = 0;
+      let targetRot = 0;
+      let currentRot = 0;
+      let isIntroComplete = false;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartRot = 0;
+      let hasDragged = false;
+      let dragStartTime = 0;
+      let lastTime = performance.now();
+      let hoveredCard = null;
+      let activeWorldFocus = null;
+
+      // PROPER JET-BLACK MOVING STARFIELD ENGINE
+      let ctx = cosmicCanvas.getContext('2d');
+      let stars = [];
+      let shootingStars = [];
+      let nextShootingStarTime = 0;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cosmicCanvas.width = (worldFrame.clientWidth || window.innerWidth) * dpr;
+        cosmicCanvas.height = (worldFrame.clientHeight || window.innerHeight) * dpr;
+        initStars();
+      }
+
+      function initStars() {
+        stars = [];
+        const w = cosmicCanvas.width;
+        const h = cosmicCanvas.height;
+        const count = Math.floor((w * h) / 4500) + 110;
+
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random(); // 0 (far) to 1 (near)
+          const angle = -Math.PI * 0.65 + (Math.random() - 0.5) * 0.5;
+          const speed = (0.16 + depth * 0.42) * (window.devicePixelRatio || 1);
+
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: (0.6 + depth * 1.8) * (window.devicePixelRatio || 1) * 0.75,
+            baseAlpha: 0.25 + depth * 0.7,
+            alpha: 0.25 + depth * 0.7,
+            twinkleSpeed: 0.0018 + Math.random() * 0.004,
+            phase: Math.random() * Math.PI * 2,
+            hasGlow: depth > 0.75
+          });
+        }
+      }
+
+      function spawnShootingStar() {
+        const w = cosmicCanvas.width;
+        const h = cosmicCanvas.height;
+        const startX = Math.random() * (w * 0.75) + (w * 0.1);
+        const startY = Math.random() * (h * 0.35);
+        const angle = Math.PI * 0.28 + (Math.random() - 0.5) * 0.25;
+        const speed = (8 + Math.random() * 7) * (window.devicePixelRatio || 1);
+
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          length: (60 + Math.random() * 80) * (window.devicePixelRatio || 1),
+          alpha: 1,
+          decay: 0.018 + Math.random() * 0.016
+        });
+      }
+
+      function renderCanvas(time) {
+        const w = cosmicCanvas.width;
+        const h = cosmicCanvas.height;
+
+        // 1. 100% PROPER JET BLACK (No greyish radial glow, no haze)
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, h);
+
+        // Responsive parallax drift linked to user ring rotation
+        const ringParallax = (currentRot - targetRot) * 0.03 * (window.devicePixelRatio || 1);
+
+        // 2. ANIMATE MOVING STARS
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+
+          // Move stars smoothly across the void
+          s.x += s.vx + ringParallax * (s.size / 2);
+          s.y += s.vy;
+
+          // Wrap edges
+          if (s.x < 0) s.x = w;
+          if (s.x > w) s.x = 0;
+          if (s.y < 0) s.y = h;
+          if (s.y > h) s.y = 0;
+
+          // Twinkle
+          s.alpha = s.baseAlpha + Math.sin(time * s.twinkleSpeed + s.phase) * 0.2;
+          s.alpha = Math.max(0.12, Math.min(1, s.alpha));
+
+          // Draw star point
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+          ctx.fill();
+
+          // Soft atmospheric glow around closest bright stars
+          if (s.hasGlow && s.alpha > 0.6) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size * 2.4, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * 0.16})`;
+            ctx.fill();
+          }
+        }
+
+        // 3. SHOOTING METEORS
+        if (time > nextShootingStarTime) {
+          spawnShootingStar();
+          nextShootingStarTime = time + 3000 + Math.random() * 4000;
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.x += ss.vx;
+          ss.y += ss.vy;
+          ss.alpha -= ss.decay;
+
+          if (ss.alpha <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const hyp = Math.hypot(ss.vx, ss.vy) || 1;
+          const tailX = ss.x - (ss.vx / hyp) * ss.length;
+          const tailY = ss.y - (ss.vy / hyp) * ss.length;
+
+          const grad = ctx.createLinearGradient(tailX, tailY, ss.x, ss.y);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          grad.addColorStop(1, `rgba(255, 255, 255, ${ss.alpha})`);
+
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(ss.x, ss.y);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.4 * (window.devicePixelRatio || 1);
+          ctx.stroke();
+        }
+      }
+
+      // CREATE 14 FLOATING MOTES (WHITE)
+      const MOTE_DATA = [
+        [8,62,10,14,-2], [18,40,6,18,-9], [27,70,14,16,-5], [36,52,8,20,-13],
+        [44,30,5,17,-3], [53,66,12,15,-11], [61,44,7,19,-7], [69,74,16,14,-1],
+        [77,36,6,21,-15], [85,58,11,16,-8], [92,46,7,18,-4], [13,82,9,22,-17],
+        [48,84,13,17,-6], [72,22,5,23,-19]
+      ];
+      MOTE_DATA.forEach(d => {
+        const m = document.createElement('div');
+        m.className = 'mote';
+        m.style.left = d[0] + '%';
+        m.style.top = d[1] + '%';
+        m.style.width = d[2] + 'px';
+        m.style.height = d[2] + 'px';
+        m.style.animationDuration = d[3] + 's';
+        m.style.animationDelay = d[4] + 's';
+        motesContainer.appendChild(m);
+      });
+
+      // CREATE 16 ACADEMIC NOTE SHEET CARDS IN RING (BLACK & WHITE)
+      const cardElements = [];
+      ACADEMIC_SUBJECTS.forEach((sub, idx) => {
+        const card = document.createElement('div');
+        card.className = 'ring-card';
+        card.dataset.index = idx;
+        card.dataset.id = sub.id;
+
+        const cardWidth = Math.round(160 * sub.aspect);
+        card.style.width = cardWidth + 'px';
+        card.style.left = (-cardWidth / 2) + 'px';
+
+        card.innerHTML = `
+          <div class="card-tilt-wrap">
+            <div class="card-frame"></div>
+            <div class="card-face note-sheet-face">
+              <div class="sheet-grid-bg"></div>
+              
+              <div class="sheet-header">
+                <div class="sheet-header-left">
+                  <span style="font-size:12px; filter: grayscale(1);">${sub.icon}</span>
+                  <span class="sheet-dept">AKTU · CSE · ${sub.code}</span>
+                </div>
+                <span class="sheet-unit-pill">Unit 01 Notes</span>
+              </div>
+
+              <div class="sheet-title-row">
+                <div class="sheet-title">${sub.title}</div>
+                <div class="sheet-topic">${sub.topicTitle}</div>
+              </div>
+
+              <div class="sheet-notes-body">
+                ${sub.snippet}
+              </div>
+
+              <div class="sheet-footer">
+                <span class="sheet-stamp">✓ VERIFIED AKTU NOTES</span>
+                <span>${sub.units.length} UNITS · 48 PAGES</span>
+              </div>
+
+              <div class="card-chip">
+                <span class="card-chip-dot"></span>
+                <span>No. ${String(idx + 1).padStart(2, '0')}</span>
+              </div>
+
+              <div class="card-label-bar">
+                <div class="card-bar-left">
+                  <div class="card-bar-cat">${sub.category} · SEM ${sub.sem}</div>
+                  <div class="card-bar-title">${sub.title}</div>
+                </div>
+                <span class="card-bar-arrow">↗</span>
+              </div>
+              <div class="card-dim-overlay"></div>
+            </div>
+          </div>
+        `;
+
+        // 3D Card Hover Tilt
+        const tiltWrap = card.querySelector('.card-tilt-wrap');
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          tiltWrap.style.transform = `rotateX(${-20 * y}deg) rotateY(${24 * x}deg) translateZ(45px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          tiltWrap.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+
+        // Click to Open Subject Detail Drawer
+        card.addEventListener('click', e => {
+          if (hasDragged) return;
+          e.preventDefault();
+          openSubjectDrawer(sub);
+        });
+
+        ringCenter.appendChild(card);
+        cardElements.push(card);
+      });
+
+      // SPRING-DRIVEN 3D CYLINDRICAL GEOMETRY & ANIMATION LOOP
+      let easingFactor = 1;
+      function animateLoop(now) {
+        requestAnimationFrame(animateLoop);
+        const dt = Math.min(32, now - lastTime);
+        lastTime = now;
+        const k = dt / 16.67;
+
+        renderCanvas(now);
+
+        // Spring Rotation Physics
+        const springForce = (targetRot - currentRot) * 0.15;
+        currentRot += springForce * Math.min(1, 0.4 * k);
+
+        // Hover Ease Factor & Auto-Spin
+        if (hoveredCard) {
+          easingFactor += (0.2 - easingFactor) * Math.min(1, 0.08 * k);
+        } else {
+          easingFactor += (1.0 - easingFactor) * Math.min(1, 0.08 * k);
+        }
+
+        if (!isDragging) {
+          if (isIntroComplete) {
+            targetRot += 0.3 * easingFactor * k;
+          } else {
+            targetRot += 0.3 * (0.5 + 0.5 * expansion) * Math.max(0, Math.min(1, (78 - targetRot) / 20)) * easingFactor * k;
+          }
+        }
+
+        // Geometric Formulas
+        const e = expansion;
+        const f = formation;
+        const tilt = -22 * (1 - e);
+        const radius = 460 + 1340 * e;
+        const anchor = -radius * Math.sin(tilt * Math.PI / 180) + 460 * Math.sin(-22 * Math.PI / 180) * (1 - e);
+        const perspective = 1000 + (760 - 1000) * e;
+        const roll = -20 * (1 - e);
+        const cardScale = 0.52 + (2.3 - 0.52) * Math.pow(e, 2);
+
+        const wallScale = window.innerWidth <= 820 ? 0.8 : (window.innerHeight <= 760 ? 0.9 : 1.1);
+        const fit = Math.min(1.05, (window.innerWidth - 32) / 1240, 0.66 * window.innerHeight / 800) / wallScale;
+        const A = wallScale * (fit + (1 - fit) * e);
+        const frameCenterY = worldFrame.getBoundingClientRect().top + worldFrame.clientHeight / 2;
+        const introOff = 0.44 * window.innerHeight - frameCenterY;
+
+        const introX = 160 * Math.sin(roll * Math.PI / 180) * A;
+        const introOffset = introOff * (1 - e) + anchor * A;
+
+        ringLens.style.perspective = (perspective * A) + 'px';
+        ringLens.style.perspectiveOrigin = `50% calc(50% + ${introOff * (1 - e)}px)`;
+        ringCenter.style.transform = `translate(${introX}px, ${introOffset}px) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${wallScale * (fit + (1 - fit) * e)}, ${wallScale * (fit + (1 - fit) * e)}, ${A})`;
+
+        // Place Each Card
+        cardElements.forEach((card, slotIndex) => {
+          const slotAngle = ((((360 * slotIndex / 16 + currentRot + 180) % 360) + 360) % 360) - 180;
+          const n = ((slotAngle + 180) % 360);
+          const a = n / 360;
+          const i = Math.max(0, Math.min(1, (f - 0.7 * a) / 0.3));
+          const s = 1 - Math.pow(1 - i, 3);
+          const yaw = -180 + n * s;
+          const effectiveRadius = radius - (1 - s) * a * 24;
+          const x = -Math.sin(yaw * Math.PI / 180) * effectiveRadius;
+          const z = -Math.cos(yaw * Math.PI / 180) * effectiveRadius;
+          const appear = Math.min(1, 2.5 * i);
+
+          card.style.transform = `translate3d(${x}px, 0px, ${z}px) rotateY(${yaw}deg) scale(${cardScale})`;
+          card.style.opacity = appear;
+
+          const behindCamera = (z * Math.cos(tilt * Math.PI / 180) >= perspective - 70);
+          const outsideFOV = isIntroComplete && Math.abs(slotAngle) > 96;
+
+          if (behindCamera || outsideFOV) {
+            card.style.visibility = 'hidden';
+          } else {
+            card.style.visibility = 'visible';
+          }
+        });
+      }
+
+      // MOUSE WHEEL & DRAG
+      window.addEventListener('wheel', e => {
+        if (!isIntroComplete || !document.body.classList.contains('home-active')) return;
+        const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        const clamped = Math.max(-480, Math.min(480, delta));
+        targetRot += 0.5 * clamped * 0.2;
+      }, { passive: true });
+
+      ringWall.addEventListener('mousedown', e => {
+        if (!isIntroComplete || e.button !== 0) return;
+        isDragging = true;
+        hasDragged = false;
+        dragStartTime = performance.now();
+        dragStartX = e.clientX;
+        dragStartRot = targetRot;
+        ringWall.classList.add('is-grabbing');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 4) hasDragged = true;
+        targetRot = dragStartRot + dx * 0.25;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        ringWall.classList.remove('is-grabbing');
+      });
+
+      // Touch for Mobile
+      let touchStartX = 0;
+      ringWall.addEventListener('touchstart', e => {
+        if (!isIntroComplete || e.touches.length !== 1) return;
+        isDragging = true;
+        hasDragged = false;
+        touchStartX = e.touches[0].clientX;
+        dragStartRot = targetRot;
+      }, { passive: true });
+
+      ringWall.addEventListener('touchmove', e => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 4) hasDragged = true;
+        targetRot = dragStartRot + dx * 0.3;
+      }, { passive: true });
+
+      ringWall.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+
+      ringCenter.addEventListener('mouseover', e => {
+        const c = e.target.closest('.ring-card');
+        hoveredCard = c;
+      });
+      ringCenter.addEventListener('mouseout', () => {
+        hoveredCard = null;
+      });
+
+      // INTRO & ODOMETER
+      function setOdometer(pct) {
+        pct = Math.max(0, Math.min(100, Math.round(pct)));
+        const hundreds = Math.floor(pct / 100);
+        const tens = Math.floor((pct % 100) / 10);
+        const units = pct % 10;
+
+        colHundreds.style.transform = `translateY(${-hundreds * colHundreds.children[0].clientHeight}px)`;
+        colTens.style.transform = `translateY(${-tens * colTens.children[0].clientHeight}px)`;
+        colUnits.style.transform = `translateY(${-units * colUnits.children[0].clientHeight}px)`;
+      }
+
+      function runIntro() {
+        loaderChars.forEach((ch, idx) => {
+          setTimeout(() => ch.classList.add('revealed'), 100 + idx * 60);
+        });
+
+        const captionText = "LOADING UNIVERSE";
+        let charIdx = 0;
+        setTimeout(() => {
+          const typeTimer = setInterval(() => {
+            if (charIdx < captionText.length) {
+              loaderCaption.textContent += captionText[charIdx];
+              charIdx++;
+            } else {
+              clearInterval(typeTimer);
+            }
+          }, 45);
+        }, 350);
+
+        setTimeout(() => odometer.classList.add('revealed'), 200);
+
+        let progress = 0;
+        const introStart = performance.now();
+        const introDuration = 2400;
+
+        function introStep(now) {
+          const elapsed = now - introStart;
+          const p = Math.min(1, elapsed / introDuration);
+          formation = p;
+          progress = p * 100;
+          setOdometer(progress);
+
+          if (p < 1) {
+            requestAnimationFrame(introStep);
+          } else {
+            triggerReveal();
+          }
+        }
+        requestAnimationFrame(introStep);
+      }
+
+      function triggerReveal() {
+        if (isIntroComplete) return;
+
+        loader.classList.add('is-fading');
+        setTimeout(() => loader.style.display = 'none', 1000);
+
+        sceneCanvasWrap.classList.add('revealed');
+        cosmicMist.classList.add('revealed');
+
+        setTimeout(() => {
+          worldFrame.classList.remove('is-open');
+        }, 200);
+
+        const expStart = performance.now();
+        const expDuration = 1900;
+        function expandStep(now) {
+          const el = now - expStart;
+          const t = Math.min(1, el / expDuration);
+          expansion = Math.sin(t * Math.PI / 2);
+          if (t < 1) {
+            requestAnimationFrame(expandStep);
+          } else {
+            expansion = 1;
+            isIntroComplete = true;
+          }
+        }
+        requestAnimationFrame(expandStep);
+
+        // Butter-Smooth FLIP Wordmark Transition (No clones, no ghost text, no glitches)
+        const brandRect = loaderBrand.getBoundingClientRect();
+        const navRect = navWmFirst.getBoundingClientRect();
+
+        const invertX = brandRect.left - navRect.left;
+        const invertY = brandRect.top - navRect.top;
+        const invertScale = brandRect.height / navRect.height;
+
+        // Position actual wordmark directly over the loader text
+        navWmFirst.style.transition = 'none';
+        navWmFirst.style.transformOrigin = 'top left';
+        navWmFirst.style.transform = `translate(${invertX}px, ${invertY}px) scale(${invertScale})`;
+        navWmFirst.style.opacity = '1';
+
+        // Gently fade out the static loader text
+        loaderBrand.style.opacity = '0';
+
+        // Force browser layout reflow to register initial state
+        void navWmFirst.offsetWidth;
+
+        // Animate fluidly into the navbar
+        requestAnimationFrame(() => {
+          navWmFirst.style.transition = 'transform 1.25s cubic-bezier(.22, 1, .36, 1)';
+          navWmFirst.style.transform = 'translate(0px, 0px) scale(1)';
+        });
+
+        // Illuminate the academic subtitle and navigation links as the wordmark docks
+        setTimeout(() => {
+          navWmRest.style.opacity = '1';
+          navLinksRight.style.opacity = '1';
+        }, 800);
+
+        // Clean up inline styles once docked
+        setTimeout(() => {
+          navWmFirst.style.transition = '';
+          navWmFirst.style.transform = '';
+          navWmFirst.style.transformOrigin = '';
+        }, 1350);
+
+        setTimeout(() => {
+          editorialSentence.classList.add('sentence-entered');
+          statCol1.style.opacity = '1';
+          statCol1.style.transform = 'translateY(0)';
+        }, 900);
+        setTimeout(() => {
+          statCol2.style.opacity = '1';
+          statCol2.style.transform = 'translateY(0)';
+        }, 1050);
+        setTimeout(() => {
+          statCol3.style.opacity = '1';
+          statCol3.style.transform = 'translateY(0)';
+        }, 1200);
+      }
+
+      skipLoaderBtn.addEventListener('click', () => {
+        formation = 1;
+        expansion = 1;
+        setOdometer(100);
+        isIntroComplete = true;
+        loader.style.display = 'none';
+        sceneCanvasWrap.classList.add('revealed');
+        cosmicMist.classList.add('revealed');
+        worldFrame.classList.remove('is-open');
+        navWmFirst.style.transition = '';
+        navWmFirst.style.transform = '';
+        navWmFirst.style.transformOrigin = '';
+        navWmFirst.style.opacity = '1';
+        navWmRest.style.opacity = '1';
+        navLinksRight.style.opacity = '1';
+        editorialSentence.classList.add('sentence-entered');
+        statCol1.style.opacity = '1';
+        statCol1.style.transform = 'translateY(0)';
+        statCol2.style.opacity = '1';
+        statCol2.style.transform = 'translateY(0)';
+        statCol3.style.opacity = '1';
+        statCol3.style.transform = 'translateY(0)';
+      });
+
+      // SENTENCE HOVER & MONOCHROME PREVIEW CARD
+      const choices = editorialSentence.querySelectorAll('.choice-item');
+      let previewTargetX = 0, previewTargetY = 0;
+      let previewCurX = 0, previewCurY = 0;
+
+      choices.forEach(ch => {
+        ch.addEventListener('mouseenter', e => {
+          if (!isIntroComplete) return;
+          choices.forEach(c => c.classList.remove('active-choice'));
+          ch.classList.add('active-choice');
+          editorialSentence.classList.add('is-hovering');
+
+          const world = ch.dataset.world;
+          activeWorldFocus = world;
+
+          cardElements.forEach(c => {
+            const overlay = c.querySelector('.card-dim-overlay');
+            if (world === 'explore' || world === 'resources') {
+              overlay.style.opacity = '0';
+            } else if (world === 'semesters') {
+              overlay.style.opacity = (c.dataset.sem === '3') ? '0' : '0.65';
+            }
+          });
+
+          cursorPreviewCard.classList.add('is-visible');
+          if (world === 'explore') {
+            previewTagText.textContent = "CORE CS · DATA STRUCTURES";
+            previewNoteBadge.textContent = "AKTU LECTURE SHEET";
+            previewNotePages.textContent = "6 UNITS · VERIFIED";
+            previewNoteSnippet.innerHTML = `<span style="color:#ffffff; font-weight:600;">Node* head; head->next = ...</span><br>Arrays, Trees, Balanced AVL & 5-Year Solved PYQs.`;
+            previewBlurb.textContent = "Complete unit-wise lecture notes and AKTU previous year question papers.";
+          } else if (world === 'semesters') {
+            previewTagText.textContent = "SEMESTER 3 & 4 ARCHIVE";
+            previewNoteBadge.textContent = "CURATED B.TECH VAULT";
+            previewNotePages.textContent = "16 SUBJECTS · VERIFIED";
+            previewNoteSnippet.innerHTML = `<span style="color:#ffffff; font-weight:600;">// Complete 2nd Year Syllabus</span><br>COA, DSTL, Operating Systems, Maths 4 & Python.`;
+            previewBlurb.textContent = "Handwritten notes covering DSTL, COA, Operating Systems, and Engineering Maths 4.";
+          } else if (world === 'resources') {
+            previewTagText.textContent = "880+ VERIFIED PDFS";
+            previewNoteBadge.textContent = "HIGH-SPEED EDTECH CDN";
+            previewNotePages.textContent = "DIRECT DOWNLOADS";
+            previewNoteSnippet.innerHTML = `<span style="color:#ffffff; font-weight:600;">✓ Direct CDN PDF Links</span><br>Instant access with zero paywalls or redirects.`;
+            previewBlurb.textContent = "Direct unit-wise lecture PDFs, question banks, and solved exam DPPs.";
+          } else if (world === 'ai') {
+            previewTagText.textContent = "UNIAI · ACADEMIC ASSISTANT";
+            previewNoteBadge.textContent = "AI STUDY COPILOT";
+            previewNotePages.textContent = "24/7 INTERACTIVE";
+            previewNoteSnippet.innerHTML = `<span style="color:#ffffff; font-weight:600;">Ask anything about AKTU syllabus</span><br>Instant exam derivations, concepts & proof steps.`;
+            previewBlurb.textContent = "Instant answers, concept explanations, and paper summaries in plain terms.";
+          }
+        });
+
+        ch.addEventListener('mousemove', e => {
+          previewTargetX = e.clientX + 18;
+          previewTargetY = e.clientY - 160;
+          if (previewTargetY < 12) previewTargetY = e.clientY + 20;
+          if (previewTargetX + 290 > window.innerWidth) previewTargetX = e.clientX - 300;
+        });
+
+        ch.addEventListener('mouseleave', () => {
+          ch.classList.remove('active-choice');
+          editorialSentence.classList.remove('is-hovering');
+          cursorPreviewCard.classList.remove('is-visible');
+          cardElements.forEach(c => c.querySelector('.card-dim-overlay').style.opacity = '0');
+        });
+
+        ch.addEventListener('click', () => {
+          const target = ch.dataset.target;
+          if (target === 'vault') switchView('vault');
+        });
+      });
+
+      function updatePreviewPos() {
+        previewCurX += (previewTargetX - previewCurX) * 0.25;
+        previewCurY += (previewTargetY - previewCurY) * 0.25;
+        cursorPreviewCard.style.left = previewCurX + 'px';
+        cursorPreviewCard.style.top = previewCurY + 'px';
+        requestAnimationFrame(updatePreviewPos);
+      }
+      requestAnimationFrame(updatePreviewPos);
+
+      // VAULT VIEW
+      const vaultCardsGrid = document.getElementById('vaultCardsGrid');
+      const vaultSearchInput = document.getElementById('vaultSearchInput');
+      const semFilterBtns = document.querySelectorAll('.sem-pill-btn');
+      let activeSemFilter = 'all';
+
+      const likesStore = JSON.parse(localStorage.getItem('uninotes_likes') || '{}');
+      const bookmarksStore = JSON.parse(localStorage.getItem('uninotes_bookmarks') || '{}');
+
+      function renderVaultCards() {
+        vaultCardsGrid.innerHTML = '';
+        const q = (vaultSearchInput.value || '').trim().toLowerCase();
+
+        ACADEMIC_SUBJECTS.forEach(sub => {
+          const matchSem = (activeSemFilter === 'all') ||
+                           (activeSemFilter === '3' && sub.sem === '3') ||
+                           (activeSemFilter === '4' && sub.sem === '4') ||
+                           (activeSemFilter === 'core' && sub.category.includes('CS')) ||
+                           (activeSemFilter === 'math' && sub.category.includes('MATH'));
+
+          const matchQuery = !q || sub.title.toLowerCase().includes(q) ||
+                             sub.code.toLowerCase().includes(q) ||
+                             sub.units.some(u => u.name.toLowerCase().includes(q));
+
+          if (!matchSem || !matchQuery) return;
+
+          const card = document.createElement('div');
+          card.className = 'vault-card';
+
+          const likesCount = (likesStore[sub.id] || 0) + 42;
+          const isLiked = !!likesStore[sub.id + '_liked'];
+          const isBookmarked = !!bookmarksStore[sub.id];
+
+          card.innerHTML = `
+            <div>
+              <div class="vc-header">
+                <span class="vc-badge">${sub.code} · SEM ${sub.sem}</span>
+                <span style="font-size:18px; filter:grayscale(1);">${sub.icon}</span>
+              </div>
+              <h3 class="vc-title">${sub.title}</h3>
+              <p class="vc-meta">${sub.category} · ${sub.units.length} Unit Resources Available</p>
+            </div>
+            <div class="vc-actions">
+              <button type="button" class="vc-btn-open" data-open="${sub.id}">Explore Units ↗</button>
+              <div class="vc-social-row">
+                <button type="button" class="vc-social-btn ${isLiked ? 'is-active' : ''}" data-like="${sub.id}">
+                  <span>♥</span> <span class="like-num">${likesCount}</span>
+                </button>
+                <button type="button" class="vc-social-btn ${isBookmarked ? 'is-active' : ''}" data-bookmark="${sub.id}">
+                  <span>★</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          const likeBtn = card.querySelector(`[data-like="${sub.id}"]`);
+          likeBtn.addEventListener('click', () => {
+            if (likesStore[sub.id + '_liked']) return;
+            likesStore[sub.id + '_liked'] = true;
+            likesStore[sub.id] = (likesStore[sub.id] || 0) + 1;
+            localStorage.setItem('uninotes_likes', JSON.stringify(likesStore));
+            likeBtn.classList.add('is-active');
+            likeBtn.querySelector('.like-num').textContent = (likesStore[sub.id] + 42);
+          });
+
+          const bookmarkBtn = card.querySelector(`[data-bookmark="${sub.id}"]`);
+          bookmarkBtn.addEventListener('click', () => {
+            if (bookmarksStore[sub.id]) {
+              delete bookmarksStore[sub.id];
+              bookmarkBtn.classList.remove('is-active');
+            } else {
+              bookmarksStore[sub.id] = true;
+              bookmarkBtn.classList.add('is-active');
+            }
+            localStorage.setItem('uninotes_bookmarks', JSON.stringify(bookmarksStore));
+          });
+
+          card.querySelector(`[data-open="${sub.id}"]`).addEventListener('click', () => {
+            openSubjectDrawer(sub);
+          });
+
+          vaultCardsGrid.appendChild(card);
+        });
+      }
+
+      vaultSearchInput.addEventListener('input', renderVaultCards);
+
+      semFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          semFilterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeSemFilter = btn.dataset.sem;
+          renderVaultCards();
+        });
+      });
+
+      // SUBJECT DETAIL DRAWER
+      function openSubjectDrawer(sub) {
+        drawerTitle.textContent = sub.title;
+        drawerCode.textContent = `${sub.code} · ${sub.category} · Semester ${sub.sem}`;
+        drawerBody.innerHTML = '';
+
+        sub.units.forEach((u) => {
+          const item = document.createElement('div');
+          item.className = 'unit-accordion-item';
+          item.innerHTML = `
+            <div class="unit-header-btn">
+              <span style="font-weight:500; font-size:14px; color:#ffffff;">${u.name}</span>
+              <span style="color:#ffffff; font-size:12px;">▼</span>
+            </div>
+            <div class="unit-body-links">
+              <a href="${u.link}" target="_blank" rel="noopener noreferrer" class="pdf-link-row">
+                <div>
+                  <div style="font-size:13.5px; font-weight:500;">Official Notes / Solution Document</div>
+                  <div style="font-size:11px; color:#a3a3a3;">${u.type} · High-Speed CDN</div>
+                </div>
+                <span class="pdf-btn-tag">Open PDF ↗</span>
+              </a>
+            </div>
+          `;
+          drawerBody.appendChild(item);
+        });
+
+        subjectDrawer.classList.add('is-open');
+      }
+
+      function closeSubjectDrawer() {
+        subjectDrawer.classList.remove('is-open');
+      }
+      drawerCloseBtn.addEventListener('click', closeSubjectDrawer);
+      drawerScrim.addEventListener('click', closeSubjectDrawer);
+
+      // ROUTING
+      const viewHome = document.getElementById('view-home');
+      const viewVault = document.getElementById('view-vault');
+      const navLinkHome = document.getElementById('navLinkHome');
+      const navLinkVault = document.getElementById('navLinkVault');
+
+      function switchView(target) {
+        if (target === 'vault') {
+          viewHome.classList.remove('active');
+          viewVault.classList.add('active');
+          navLinkHome.classList.remove('active');
+          navLinkVault.classList.add('active');
+          document.body.classList.remove('home-active');
+          renderVaultCards();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          viewVault.classList.remove('active');
+          viewHome.classList.add('active');
+          navLinkVault.classList.remove('active');
+          navLinkHome.classList.add('active');
+          document.body.classList.add('home-active');
+        }
+      }
+
+      document.querySelectorAll('[data-go]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          switchView(btn.dataset.go);
+        });
+      });
+
+      const navBackBtn = document.getElementById('navBackBtn');
+      if (navBackBtn) {
+        navBackBtn.addEventListener('click', e => {
+          if (window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+          }
+        });
+      }
+
+      // INIT
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      requestAnimationFrame(animateLoop);
+      runIntro();
+
+    })();
+  </script>
+</body>
+</html>

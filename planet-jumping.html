@@ -570,6 +570,69 @@
       gap: 10px;
     }
 
+    .roadmap-refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer !important;
+      transition: background .2s, transform .2s, border-color .2s;
+      backdrop-filter: blur(8px);
+      user-select: none;
+    }
+
+    .roadmap-refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.04);
+    }
+
+    .roadmap-refresh-btn .refresh-icon {
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .roadmap-refresh-btn.is-spinning .refresh-icon {
+      animation: spinRefresh 0.75s ease;
+    }
+
+    @keyframes spinRefresh {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .roadmap-fullscreen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer !important;
+      text-decoration: none;
+      transition: background .2s, transform .2s, border-color .2s;
+      backdrop-filter: blur(8px);
+      user-select: none;
+    }
+
+    .roadmap-fullscreen-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.04);
+      color: #ffffff;
+    }
+
     .roadmap-close-btn {
       display: inline-flex;
       align-items: center;
@@ -927,8 +990,8 @@
   <main class="experience" data-planet="mars">
     <div class="backgrounds" aria-hidden="true">
       <video id="mars-background"  class="background is-visible" src="assets/videos/mars-bg.mp4" muted loop playsinline preload="auto"></video>
-      <video id="earth-background" class="background"            src="assets/videos/to-earth.mp4" muted playsinline preload="auto"></video>
-      <video id="venus-background" class="background"            src="assets/videos/to-venus-hd.mp4" muted playsinline preload="auto"></video>
+      <video id="earth-background" class="background"            src="assets/videos/earth-surface-loop.mp4" muted loop playsinline preload="auto"></video>
+      <video id="venus-background" class="background"            src="assets/videos/venus-surface-loop.mp4" muted loop playsinline preload="auto"></video>
     </div>
     <div class="preloader" id="preloader" aria-label="Loading Mars">
       <video id="preloader-video" src="assets/videos/to-mars-hd.mp4" muted playsinline preload="auto"></video>
@@ -946,8 +1009,10 @@
         <nav class="nav" aria-label="Primary navigation">
           <span class="nav-indicator" aria-hidden="true"></span>
           <a class="active" href="index.html#about">About</a>
-          <a href="index.html#explore">Explore</a>
-          <a href="#roadmaps" id="navRoadmaps">Roadmaps</a>
+          <a href="sparkai.html" id="navSparkAI">SparkAI</a>
+          <a href="#research" id="navResearch">Research</a>
+          <a href="#gravity" id="navGravity">Gravity</a>
+          <a href="uninotes.html" id="navUniNotes">UniNotes</a>
         </nav>
         <button class="menu" type="button" id="logoutBtn" onclick="window.handleLogout()">Logout</button>
       </div>
@@ -986,8 +1051,8 @@
       <span class="cursor-orbit"></span><span class="cursor-dot"></span><span class="cursor-label">Enter</span>
     </div>
 
-    <!-- IN-WEBSITE ROADMAP MODAL -->
-    <div id="roadmapModal" class="roadmap-modal" role="dialog" aria-modal="true" aria-label="Interactive Roadmaps" aria-hidden="true">
+    <!-- IN-WEBSITE RESEARCH MODAL -->
+    <div id="roadmapModal" class="roadmap-modal" role="dialog" aria-modal="true" aria-label="Interactive Research" aria-hidden="true">
       <div class="roadmap-scrim" id="roadmapScrim"></div>
       <div class="roadmap-container">
         <header class="roadmap-header">
@@ -996,11 +1061,20 @@
             <div class="roadmap-titles">
               <span class="roadmap-brand">Tech<em>spark</em></span>
               <span class="roadmap-divider">/</span>
-              <span class="roadmap-main-title">Interactive Roadmaps</span>
+              <span class="roadmap-main-title" id="roadmapModalTitle">Interactive Experience</span>
             </div>
           </div>
           <div class="roadmap-actions">
-            <button class="roadmap-close-btn" id="roadmapCloseBtn" type="button" aria-label="Close roadmaps">
+            <button class="roadmap-refresh-btn" id="roadmapRefreshBtn" type="button" aria-label="Refresh">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M16 16h5v5"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button class="roadmap-close-btn" id="roadmapCloseBtn" type="button" aria-label="Close">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1013,9 +1087,9 @@
         <div class="roadmap-frame-wrap">
           <div class="roadmap-loader" id="roadmapLoader">
             <div class="roadmap-spinner"></div>
-            <span>Loading interactive roadmaps…</span>
+            <span id="roadmapLoaderText">Loading experience…</span>
           </div>
-          <iframe id="roadmapIframe" class="roadmap-iframe" src="" title="Interactive Learning Roadmaps" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+          <iframe id="roadmapIframe" class="roadmap-iframe" src="" title="Interactive Experience" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
         </div>
       </div>
     </div>
@@ -1200,9 +1274,7 @@
         document.querySelectorAll('.backgrounds .background').forEach(bg => {
           if (bg.id === state.background) {
             bg.classList.add('is-visible');
-            if (current === 'mars') {
-              bg.play().catch(() => {});
-            }
+            bg.play().catch(() => {});
           } else {
             bg.classList.remove('is-visible');
             bg.pause();
@@ -1522,8 +1594,10 @@
 
           // After 450ms: drop the transition src, load(), busy=false
           setTimeout(() => {
-            transitionVideo.removeAttribute('src');
-            transitionVideo.load();
+            try {
+              transitionVideo.removeAttribute('src');
+              transitionVideo.load();
+            } catch (e) {}
             portalBtn.style.pointerEvents = 'auto';
             if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
             busy = false;
@@ -1640,8 +1714,10 @@
 
           // After 450ms: drop the transition src, load(), busy=false
           setTimeout(() => {
-            transitionVideo.removeAttribute('src');
-            transitionVideo.load();
+            try {
+              transitionVideo.removeAttribute('src');
+              transitionVideo.load();
+            } catch (e) {}
             portalBtn.style.pointerEvents = 'auto';
             if (navBackBtn) navBackBtn.style.pointerEvents = 'auto';
             busy = false;
@@ -1824,9 +1900,12 @@
           link.addEventListener('mouseenter', () => updateNavIndicator(link));
           link.addEventListener('focus', () => updateNavIndicator(link));
           link.addEventListener('click', e => {
-            if (link.id === 'navRoadmaps' || link.getAttribute('href').includes('roadmaps') || link.getAttribute('href').includes('paths')) {
+            if (link.id === 'navResearch' || link.getAttribute('href') === '#research') {
               e.preventDefault();
-              openRoadmapModal();
+              openRoadmapModal('https://learn-anything.xyz/', 'Interactive Research');
+            } else if (link.id === 'navGravity' || link.getAttribute('href') === '#gravity') {
+              e.preventDefault();
+              openRoadmapModal('https://gravity-nine-psi.vercel.app/', 'Gravity');
             }
           });
         });
@@ -1846,20 +1925,25 @@
       const roadmapIframe = document.getElementById('roadmapIframe');
       const roadmapLoader = document.getElementById('roadmapLoader');
       const roadmapCloseBtn = document.getElementById('roadmapCloseBtn');
+      const roadmapRefreshBtn = document.getElementById('roadmapRefreshBtn');
       const roadmapScrim = document.getElementById('roadmapScrim');
 
-      function openRoadmapModal() {
+      function openRoadmapModal(targetUrl = "https://learn-anything.xyz/", modalTitle = "Interactive Research") {
         if (!roadmapModal || !roadmapIframe) return;
-        const TARGET_URL = "https://learn-anything.xyz/";
-        if (!roadmapIframe.src || roadmapIframe.src === "about:blank" || !roadmapIframe.src.includes('learn-anything')) {
+        const titleEl = document.getElementById('roadmapModalTitle');
+        if (titleEl) titleEl.textContent = modalTitle;
+        const loaderText = document.getElementById('roadmapLoaderText');
+        if (loaderText) loaderText.textContent = `Loading ${modalTitle}…`;
+
+        if (!roadmapIframe.src || roadmapIframe.src === "about:blank" || roadmapIframe.src !== targetUrl) {
           if (roadmapLoader) roadmapLoader.classList.remove('is-loaded');
-          roadmapIframe.src = TARGET_URL;
+          roadmapIframe.src = targetUrl;
           roadmapIframe.onload = () => {
             if (roadmapLoader) roadmapLoader.classList.add('is-loaded');
           };
           setTimeout(() => {
             if (roadmapLoader) roadmapLoader.classList.add('is-loaded');
-          }, 4500);
+          }, 3500);
         }
         roadmapModal.classList.add('is-open');
         roadmapModal.setAttribute('aria-hidden', 'false');
@@ -1876,6 +1960,21 @@
         }
       }
 
+      function refreshRoadmapModal() {
+        if (!roadmapIframe) return;
+        if (roadmapRefreshBtn) {
+          roadmapRefreshBtn.classList.add('is-spinning');
+          setTimeout(() => roadmapRefreshBtn.classList.remove('is-spinning'), 800);
+        }
+        if (roadmapLoader) roadmapLoader.classList.remove('is-loaded');
+        const currentSrc = roadmapIframe.src || "https://learn-anything.xyz/";
+        roadmapIframe.src = "about:blank";
+        setTimeout(() => {
+          roadmapIframe.src = currentSrc;
+        }, 100);
+      }
+
+      if (roadmapRefreshBtn) roadmapRefreshBtn.addEventListener('click', refreshRoadmapModal);
       if (roadmapCloseBtn) roadmapCloseBtn.addEventListener('click', closeRoadmapModal);
       if (roadmapScrim) roadmapScrim.addEventListener('click', closeRoadmapModal);
 

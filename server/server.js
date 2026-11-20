@@ -2,6 +2,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { sparkAIService } from './sparkai.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,6 +72,111 @@ function resolveStaticFile(reqUrl) {
   return null;
 }
 
+function readJsonBody(req, maxBytes = 65536) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    let bytes = 0;
+    req.on('data', chunk => {
+      bytes += chunk.length;
+      if (bytes > maxBytes) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (e) {
+        reject(new Error('Invalid JSON in request body'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+async function handleSparkAIRoutes(req, res) {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = url.pathname;
+
+  res.setHeader('Content-Type', 'application/json; charset=UTF-8');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  // Health check
+  if (pathname === '/api/sparkai/health' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=UTF-8' });
+    res.end(JSON.stringify({ ok: true, health: sparkAIService.getHealth() }));
+    return;
+  }
+
+  // Generate Roadmap
+  if (pathname === '/api/sparkai/generate' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req);
+      if (!body.topic || typeof body.topic !== 'string' || !body.topic.trim()) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=UTF-8' });
+        res.end(JSON.stringify({ ok: false, error: 'A valid topic or learning interest is required.' }));
+        return;
+      }
+
+      const roadmap = await sparkAIService.generateRoadmap({
+        topic: body.topic.trim().slice(0, 300),
+        level: body.level || 'Beginner',
+        goal: body.goal || 'Career preparation',
+        dailyTime: body.dailyTime || '2 hours',
+        priorKnowledge: body.priorKnowledge ? String(body.priorKnowledge).slice(0, 300) : 'None',
+        timeframe: body.timeframe || 'Flexible'
+      });
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ ok: true, roadmap }));
+    } catch (err) {
+      console.error('[Server] SparkAI generation failed:', err);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message || 'Roadmap generation failed.' }));
+    }
+    return;
+  }
+
+  // Conversational Mentor Chat
+  if (pathname === '/api/sparkai/chat' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req);
+      if (!body.message || typeof body.message !== 'string' || !body.message.trim()) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=UTF-8' });
+        res.end(JSON.stringify({ ok: false, error: 'A valid message string is required.' }));
+        return;
+      }
+
+      const chatResult = await sparkAIService.chatWithMentor({
+        message: body.message.trim().slice(0, 1500),
+        roadmapContext: body.roadmapContext || null,
+        conversationHistory: Array.isArray(body.history) ? body.history : []
+      });
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ ok: true, ...chatResult }));
+    } catch (err) {
+      console.error('[Server] SparkAI mentor chat failed:', err);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message || 'Mentor response failed.' }));
+    }
+    return;
+  }
+
+  res.writeHead(404);
+  res.end(JSON.stringify({ ok: false, error: `Endpoint ${pathname} not found.` }));
+}
+
 const server = http.createServer((req, res) => {
   // Automatically redirect 127.0.0.1 to localhost so Firebase OAuth domain check passes
   const host = req.headers.host || '';
@@ -82,12 +188,18 @@ const server = http.createServer((req, res) => {
 
   // Add CORS headers for local development and Firebase OAuth
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', '*');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     res.end();
+    return;
+  }
+
+  // Handle SparkAI API routes
+  if (req.url.startsWith('/api/sparkai')) {
+    handleSparkAIRoutes(req, res);
     return;
   }
 
@@ -160,6 +272,10 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(filePath).pipe(res);
   });
 });
+
+server.timeout = 180000;
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
 
 server.listen(PORT, () => {
   console.log(`\n====================================================`);

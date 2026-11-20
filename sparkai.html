@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SparkAI — Intelligent Learning Roadmap Generator | TechSpark</title>
+  <meta name="description" content="SparkAI transforms your interests into personalized, actionable learning roadmaps with sequential phases, milestone projects, and live AI mentorship.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,400&family=Geist+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap">
+
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-panel: #07080c;
+      --bg-elevated: #0f1017;
+      --bg-card: #13141f;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(255, 255, 255, 0.35);
+      --text-main: #ffffff;
+      --text-muted: #8b8d99;
+      --text-dim: #5c5e6b;
+      --accent: #ffffff;
+      --spark: #6366f1;
+      --spark-glow: rgba(99, 102, 241, 0.25);
+      --success: #10b981;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --mono: "Geist Mono", monospace;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Cosmic Starfield Background Canvas */
+    #cosmicBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      padding: 0 clamp(16px, 4vw, 40px);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-spark {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 600;
+    }
+
+    .spark-icon-beacon {
+      width: 18px;
+      height: 18px;
+      color: #818cf8;
+      filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.8));
+      animation: pulseSpark 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseSpark {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    .header-divider {
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Back Button from Shadcn/TechSpark */
+    .nav-back-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 16px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+
+    .nav-back-btn:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-back-btn .back-text {
+      display: inline-block;
+      width: 76px;
+      transform: translateX(10px);
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .nav-back-btn:hover .back-text {
+      opacity: 0;
+    }
+
+    .nav-back-btn .back-icon-box {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 28%;
+      background: rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s, border-right-color 0.3s;
+      font-style: normal;
+    }
+
+    .nav-back-btn:hover .back-icon-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      border-right-color: transparent;
+    }
+
+    .nav-back-btn .back-arrow {
+      opacity: 0.75;
+      transition: opacity 0.3s, transform 0.3s;
+      color: #ffffff;
+    }
+
+    .nav-back-btn:hover .back-arrow {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .header-btn.is-active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      flex: 1;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 44px) clamp(16px, 3vw, 28px);
+    }
+
+    /* 1. INPUT WIZARD VIEW */
+    #view-wizard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .wizard-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e0e7ff;
+      margin-bottom: 22px;
+    }
+
+    .wizard-title {
+      font-family: var(--serif);
+      font-size: clamp(34px, 6vw, 56px);
+      line-height: 1.08;
+      font-weight: 300;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .wizard-title em {
+      font-style: italic;
+      color: #c7d2fe;
+    }
+
+    .wizard-subtitle {
+      font-size: clamp(15px, 2.5vw, 17px);
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 620px;
+      margin-bottom: 34px;
+    }
+
+    /* MAIN PROMPT INPUT BOX */
+    .prompt-box {
+      width: 100%;
+      background: rgba(15, 16, 23, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(20px);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      margin-bottom: 26px;
+    }
+
+    .prompt-box:focus-within {
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 12px 50px rgba(99, 102, 241, 0.15);
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: clamp(16px, 2.2vw, 19px);
+      line-height: 1.5;
+      resize: none;
+      min-height: 52px;
+      max-height: 160px;
+    }
+
+    .prompt-textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .prompt-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      margin-top: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .generate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 0;
+      color: #000000;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    .generate-btn:hover {
+      background: #e0e7ff;
+      transform: scale(1.02);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* INSPIRATION CHIPS */
+    .inspiration-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 34px;
+      width: 100%;
+    }
+
+    .insp-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      user-select: none;
+    }
+
+    .insp-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+
+
+    /* 2. LOADING STATE */
+    #view-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    .loading-pulse-ring {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 28px;
+    }
+
+    .pulse-circle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid #818cf8;
+      opacity: 0.2;
+      animation: pulseGrow 2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .pulse-circle:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+
+    .pulse-center {
+      position: absolute;
+      inset: 24px;
+      background: #ffffff;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes pulseGrow {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .loading-title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 300;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .loading-step-text {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #a5b4fc;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+
+    /* 3. ROADMAP VIEW */
+    #view-roadmap {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* HERO SUMMARY CARD */
+    .roadmap-hero {
+      background: linear-gradient(180deg, rgba(16, 17, 26, 0.9) 0%, rgba(8, 9, 14, 0.95) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(22px, 3.5vw, 36px);
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.7);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .roadmap-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .roadmap-main-title {
+      font-family: var(--serif);
+      font-size: clamp(26px, 4.5vw, 42px);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .roadmap-desc {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .meta-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    /* PROGRESS BAR & STATS */
+    .progress-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-pct {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1 0%, #10b981 100%);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.6s var(--ease);
+    }
+
+    /* IMMEDIATE NEXT STEP BANNER */
+    .next-step-card {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .next-step-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .next-step-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: #6366f1;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .next-step-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    /* ROADMAP PHASES TIMELINE */
+    .phases-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .phase-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .phase-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .phase-card.is-completed {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .phase-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phase-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .phase-num-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .phase-card.is-completed .phase-num-circle {
+      background: #10b981;
+      color: #000;
+      border-color: #10b981;
+    }
+
+    .phase-title-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .phase-duration-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .phase-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .phase-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      border-left: 2px solid rgba(255, 255, 255, 0.16);
+      padding-left: 14px;
+    }
+
+    /* TOPIC CHECKLIST */
+    .topics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-item {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .topic-item.is-done {
+      background: rgba(16, 185, 129, 0.04);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .topic-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topic-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topic-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-hover);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: transparent;
+    }
+
+    .topic-item.is-done .topic-checkbox {
+      background: #10b981;
+      border-color: #10b981;
+      color: #000000;
+    }
+
+    .topic-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .topic-item.is-done .topic-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .topic-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topic-time-badge, .topic-diff-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .topic-tasks-list {
+      margin-left: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topic-task-bullet {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topic-task-bullet::before {
+      content: '•';
+      color: var(--text-dim);
+    }
+
+    /* CURATED RESOURCES ROW */
+    .resources-row {
+      margin-left: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .res-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #93c5fd;
+      background: rgba(147, 197, 253, 0.08);
+      border: 1px solid rgba(147, 197, 253, 0.2);
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .res-link:hover {
+      background: rgba(147, 197, 253, 0.18);
+      border-color: rgba(147, 197, 253, 0.45);
+      color: #ffffff;
+    }
+
+    /* PHASE CAPSTONE PROJECT CARD */
+    .phase-project-card {
+      background: rgba(99, 102, 241, 0.05);
+      border: 1px dashed rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .project-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a5b4fc;
+    }
+
+    .project-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .project-card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+
+
+    .mentor-modal {
+      position: fixed;
+      bottom: 84px;
+      right: 24px;
+      width: min(440px, calc(100vw - 32px));
+      height: 560px;
+      max-height: calc(100vh - 120px);
+      background: #0d0e14;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    .mentor-modal.is-open {
+      display: flex;
+    }
+
+    .mentor-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .mentor-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mentor-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+    }
+
+    .mentor-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #f1f5f9;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    .chat-quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .chat-quick-chip {
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chat-quick-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .chat-input-row {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-send-btn {
+      height: 38px;
+      padding: 0 14px;
+      background: #ffffff;
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* SAVED ROADMAPS DRAWER */
+    .saved-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(380px, 100vw);
+      height: 100vh;
+      background: #090a10;
+      border-left: 1px solid var(--border);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.35s var(--ease);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .saved-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 65;
+      display: none;
+    }
+
+    .drawer-scrim.is-open {
+      display: block;
+    }
+
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: #ffffff;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .saved-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .saved-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .saved-card-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .saved-card-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #ffffff;
+      color: #000000;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s var(--ease);
+      pointer-events: none;
+    }
+
+    .toast.is-visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 640px) {
+      .header-actions .header-btn span {
+        display: none;
+      }
+      .mentor-modal {
+        bottom: 0;
+        right: 0;
+        width: 100vw;
+        height: 80vh;
+        border-radius: 20px 20px 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cosmicBg"></canvas>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-left">
+      <a href="planet-jumping.html" class="brand-group" aria-label="TechSpark">
+        <span>Tech<em>spark</em></span>
+        <span class="header-divider">/</span>
+        <span class="brand-spark">
+          <svg class="spark-icon-beacon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+          </svg>
+          SparkAI
+        </span>
+      </a>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="header-btn" id="savedRoadmapsBtn" title="View Saved Roadmaps">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Saved (<span id="savedCount">0</span>)</span>
+      </button>
+
+      <button type="button" class="header-btn" id="newRoadmapBtn" style="display:none;" title="Create New Roadmap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New</span>
+      </button>
+
+      <!-- Back Button -->
+      <a href="planet-jumping.html" class="nav-back-btn group" id="navBackBtn" aria-label="Back to Space Portal">
+        <span class="back-text">Back</span>
+        <i class="back-icon-box" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="back-arrow">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+        </i>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: ONBOARDING / WIZARD -->
+    <section id="view-wizard">
+      <div class="wizard-badge">
+        <span>✨</span> Autonomous Learning Architect
+      </div>
+      <h1 class="wizard-title">What will you <em>master</em> today?</h1>
+      <p class="wizard-subtitle">Enter your learning goal or career interest. SparkAI constructs an actionable, prerequisite-based curriculum with hands-on projects.</p>
+
+      <div class="prompt-box">
+        <textarea class="prompt-textarea" id="topicInput" rows="2" placeholder="e.g. I want to become an AI engineer, starting from basic Python and studying 2 hours daily..."></textarea>
+        <div class="prompt-footer">
+          <span class="prompt-hint">Press Enter or click Generate</span>
+          <button type="button" class="generate-btn" id="generateBtn">
+            <span>Generate Roadmap</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Inspiration Chips -->
+      <div class="inspiration-row">
+        <div class="insp-chip" data-topic="Become an AI & Machine Learning Engineer">🤖 AI & Machine Learning</div>
+        <div class="insp-chip" data-topic="Full-Stack Web Engineering with React, Node, and TypeScript">🌐 Full-Stack Web Dev</div>
+        <div class="insp-chip" data-topic="Cybersecurity Analyst & Ethical Hacking">🛡️ Cybersecurity & Pentesting</div>
+        <div class="insp-chip" data-topic="Game Development with Unity and C#">🎮 Game Development (Unity)</div>
+        <div class="insp-chip" data-topic="Android App Development with Kotlin & Jetpack Compose">📱 Android (Kotlin)</div>
+        <div class="insp-chip" data-topic="Cloud DevOps Engineer (Docker, Kubernetes, AWS)">☁️ Cloud DevOps & CI/CD</div>
+        <div class="insp-chip" data-topic="Data Structures & Algorithms for Competitive Programming">⚡ DSA for Interviews</div>
+      </div>
+
+
+    </section>
+
+    <!-- VIEW 2: LOADING GENERATION -->
+    <section id="view-loading">
+      <div class="loading-pulse-ring">
+        <div class="pulse-circle"></div>
+        <div class="pulse-circle"></div>
+        <div class="pulse-center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#6366f1">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+          </svg>
+        </div>
+      </div>
+      <h2 class="loading-title">Architecting your trajectory...</h2>
+      <div class="loading-step-text" id="loadingStepText">Synthesizing prerequisite knowledge...</div>
+      <p style="font-size:13px; color:var(--text-dim); max-width:440px;">Sequencing your milestone phases, practice tasks, and verified resources.</p>
+    </section>
+
+    <!-- VIEW 3: INTERACTIVE ROADMAP -->
+    <section id="view-roadmap">
+      <!-- HERO SUMMARY -->
+      <div class="roadmap-hero">
+        <div class="roadmap-hero-top">
+          <h1 class="roadmap-main-title" id="roadmapTitle">Full-Stack AI Engineering Roadmap</h1>
+          <button type="button" class="header-btn" id="saveActiveBtn" title="Save Roadmap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Saved to Library</span>
+          </button>
+        </div>
+
+        <p class="roadmap-desc" id="roadmapDesc">A structured, prerequisite-first journey from beginner Python to production deep learning deployment.</p>
+
+        <div class="meta-pills-row" id="metaPillsRow">
+          <!-- Injected dynamically -->
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-label-row">
+            <span>Mastery Progress</span>
+            <span class="progress-pct" id="progressPctText">0% Completed</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFillBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEXT STEP BANNER -->
+      <div class="next-step-card" id="nextStepCard">
+        <div class="next-step-left">
+          <span class="next-step-badge">Start Today</span>
+          <span class="next-step-title" id="nextStepText">Complete Phase 1: Python Fundamentals and Functions</span>
+        </div>
+        <button type="button" class="header-btn" id="jumpToNextBtn">Focus Step ↓</button>
+      </div>
+
+      <!-- SEQUENTIAL PHASES TIMELINE -->
+      <div class="phases-list" id="phasesContainer">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </main>
+
+
+
+  <!-- SAVED ROADMAPS DRAWER -->
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <aside class="saved-drawer" id="savedDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">My Roadmaps</h3>
+      <button type="button" class="mentor-close-btn" id="closeDrawerBtn">✕</button>
+    </div>
+    <div class="drawer-list" id="savedDrawerList">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- CLIENT SCRIPTS -->
+  <script>
+    (function() {
+      // 0. BROWSER-NATIVE SPARKAI CLIENT (Self-contained, zero-dependency, local & server synced)
+      const LOCAL_STORAGE_KEY = 'techspark_sparkai_roadmaps_v1';
+      const ACTIVE_ROADMAP_KEY = 'techspark_sparkai_active_id';
+
+      function getLocalRoadmaps() {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalRoadmaps(list) {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          console.warn('LocalStorage save failed:', e);
+        }
+      }
+
+      function getApiBase() {
+        if (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3000')) {
+          return 'http://localhost:3000';
+        }
+        return '';
+      }
+
+      async function callSparkAIApi(endpoint, options = {}) {
+        const bases = [getApiBase(), 'http://localhost:3000', ''];
+        const uniqueBases = Array.from(new Set(bases));
+        let lastErr = null;
+
+        for (const base of uniqueBases) {
+          try {
+            const url = `${base}${endpoint}`;
+            const res = await fetch(url, options);
+            const text = await res.text();
+            if (!text || !text.trim()) {
+              throw new Error(`Empty response from server (HTTP ${res.status})`);
+            }
+            let data;
+            try {
+              data = JSON.parse(text);
+            } catch (e) {
+              throw new Error(`Server returned non-JSON response (HTTP ${res.status})`);
+            }
+            if (!res.ok || !data.ok) {
+              throw new Error(data.error || `Server returned error status ${res.status}`);
+            }
+            return data;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('SparkAI server unreachable. Please ensure the TechSpark server is running on port 3000.');
+      }
+
+      const sparkAIClient = {
+        async checkHealth() {
+          try {
+            return await callSparkAIApi('/api/sparkai/health', { method: 'GET' });
+          } catch (e) {
+            return { ok: false, error: e.message };
+          }
+        },
+
+        async generateRoadmap({ topic, level, goal, dailyTime, priorKnowledge, timeframe }) {
+          const data = await callSparkAIApi('/api/sparkai/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic, level, goal, dailyTime, priorKnowledge, timeframe })
+          });
+          return data.roadmap;
+        },
+
+        async saveRoadmap(roadmap) {
+          if (!roadmap || !roadmap.id) return null;
+          const locals = getLocalRoadmaps().filter(r => r.id !== roadmap.id);
+          locals.unshift(roadmap);
+          saveLocalRoadmaps(locals);
+          localStorage.setItem(ACTIVE_ROADMAP_KEY, roadmap.id);
+          return roadmap;
+        },
+
+        async getSavedRoadmaps() {
+          return getLocalRoadmaps();
+        },
+
+        async toggleTopicCompletion(roadmap, phaseId, topicId, completed = true) {
+          if (!roadmap || !roadmap.phases) return { roadmap, xpResult: null };
+
+          let targetTopic = null;
+          let targetPhase = null;
+
+          roadmap.phases.forEach(phase => {
+            if (phase.id === phaseId || !phaseId) {
+              if (Array.isArray(phase.topics)) {
+                phase.topics.forEach(t => {
+                  if (t.id === topicId) {
+                    t.completed = completed;
+                    targetTopic = t;
+                    targetPhase = phase;
+                  }
+                });
+              }
+            }
+          });
+
+          let totalTopics = 0;
+          let completedTopics = 0;
+          roadmap.phases.forEach(p => {
+            (p.topics || []).forEach(t => {
+              totalTopics++;
+              if (t.completed) completedTopics++;
+            });
+          });
+          roadmap.progressPercentage = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+          roadmap.completedTopicsCount = completedTopics;
+          roadmap.totalTopicsCount = totalTopics;
+          roadmap.updatedAt = new Date().toISOString();
+
+          await this.saveRoadmap(roadmap);
+
+          // Update XP in user profile if logged in
+          let xpResult = null;
+          try {
+            const activeSession = JSON.parse(localStorage.getItem('techspark_active_session') || '{}');
+            const uid = activeSession.uid;
+            if (uid && completed) {
+              const pKey = `techspark_progress_${uid}`;
+              const progress = JSON.parse(localStorage.getItem(pKey) || '{"totalXP":0,"currentLevel":1}');
+              progress.totalXP = (progress.totalXP || 0) + 75;
+              progress.currentLevel = Math.max(1, Math.floor(progress.totalXP / 500) + 1);
+              localStorage.setItem(pKey, JSON.stringify(progress));
+              xpResult = { xpAwarded: 75, totalXP: progress.totalXP, newLevel: progress.currentLevel };
+            }
+          } catch (e) {
+            console.warn('XP update error:', e);
+          }
+
+          return { roadmap, xpResult };
+        },
+
+        async deleteRoadmap(roadmapId) {
+          const locals = getLocalRoadmaps().filter(r => r.id !== roadmapId);
+          saveLocalRoadmaps(locals);
+          const activeId = localStorage.getItem(ACTIVE_ROADMAP_KEY);
+          if (activeId === roadmapId) {
+            localStorage.removeItem(ACTIVE_ROADMAP_KEY);
+          }
+          return true;
+        }
+      };
+
+      // 1. STARFIELD BACKGROUND CANVAS
+      const canvas = document.getElementById('cosmicBg');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initStars();
+      }
+
+      function initStars() {
+        stars = [];
+        const count = Math.floor((canvas.width * canvas.height) / 5000) + 70;
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 1.5 + 0.4,
+            speed: Math.random() * 0.25 + 0.08,
+            alpha: Math.random() * 0.8 + 0.2
+          });
+        }
+      }
+
+      function loop() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let s of stars) {
+          s.y -= s.speed;
+          if (s.y < 0) {
+            s.y = canvas.height;
+            s.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(loop);
+
+      // 2. DOM ELEMENTS
+      const viewWizard = document.getElementById('view-wizard');
+      const viewLoading = document.getElementById('view-loading');
+      const viewRoadmap = document.getElementById('view-roadmap');
+      const topicInput = document.getElementById('topicInput');
+      const generateBtn = document.getElementById('generateBtn');
+      const loadingStepText = document.getElementById('loadingStepText');
+      const newRoadmapBtn = document.getElementById('newRoadmapBtn');
+      const savedRoadmapsBtn = document.getElementById('savedRoadmapsBtn');
+      const savedCount = document.getElementById('savedCount');
+      const savedDrawer = document.getElementById('savedDrawer');
+      const drawerScrim = document.getElementById('drawerScrim');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const savedDrawerList = document.getElementById('savedDrawerList');
+      const toast = document.getElementById('toast');
+
+      let currentRoadmap = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('is-visible');
+        setTimeout(() => toast.classList.remove('is-visible'), 3200);
+      }
+
+      // Check AI Health on load
+      sparkAIClient.checkHealth().catch(() => {});
+
+      // Quick Inspiration Chips Click
+      document.querySelectorAll('.insp-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          topicInput.value = chip.dataset.topic;
+          topicInput.focus();
+        });
+      });
+
+      // Generate Roadmap Flow
+      async function triggerGeneration() {
+        const topic = (topicInput ? topicInput.value : '').trim();
+        if (!topic) {
+          showToast('Please enter what you want to learn.');
+          if (topicInput) topicInput.focus();
+          return;
+        }
+
+        const level = document.getElementById('paramLevel')?.value || 'Beginner';
+        const goal = document.getElementById('paramGoal')?.value || 'Career preparation';
+        const dailyTime = document.getElementById('paramDailyTime')?.value || '2 hours daily';
+        const priorKnowledge = document.getElementById('paramKnowledge')?.value?.trim() || 'None';
+
+        // Switch to Loading View
+        viewWizard.style.display = 'none';
+        viewRoadmap.style.display = 'none';
+        viewLoading.style.display = 'flex';
+        generateBtn.disabled = true;
+
+        const steps = [
+          'Deconstructing domain into prerequisite foundations...',
+          'Synthesizing milestone phases and time estimates...',
+          'Calibrating pacing to ' + dailyTime + '...',
+          'Curating official documentation & hands-on capstones...',
+          'Finalizing your customized roadmap...'
+        ];
+        let stepIdx = 0;
+        const stepTimer = setInterval(() => {
+          stepIdx = (stepIdx + 1) % steps.length;
+          loadingStepText.textContent = steps[stepIdx];
+        }, 2200);
+
+        try {
+          const roadmap = await sparkAIClient.generateRoadmap({
+            topic,
+            level,
+            goal,
+            dailyTime,
+            priorKnowledge
+          });
+
+          clearInterval(stepTimer);
+          currentRoadmap = roadmap;
+          await sparkAIClient.saveRoadmap(roadmap);
+
+          renderRoadmap(roadmap);
+          updateSavedBadge();
+          showToast('Roadmap generated successfully!');
+
+          viewLoading.style.display = 'none';
+          viewRoadmap.style.display = 'flex';
+          newRoadmapBtn.style.display = 'inline-flex';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          clearInterval(stepTimer);
+          console.error('[SparkAI] Generation error:', err);
+          showToast('Generation failed: ' + (err.message || 'Please try again.'));
+          viewLoading.style.display = 'none';
+          viewWizard.style.display = 'flex';
+        } finally {
+          generateBtn.disabled = false;
+        }
+      }
+
+      generateBtn.addEventListener('click', (e) => {
+        if (e) e.preventDefault();
+        triggerGeneration();
+      });
+      topicInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          triggerGeneration();
+        }
+      });
+
+      // Render Active Roadmap
+      function renderRoadmap(r) {
+        document.getElementById('roadmapTitle').textContent = r.title || 'Learning Roadmap';
+        document.getElementById('roadmapDesc').textContent = r.description || '';
+        document.getElementById('nextStepText').textContent = r.nextStep || 'Start with Phase 1 Topics';
+
+        // Meta pills
+        const pillsRow = document.getElementById('metaPillsRow');
+        pillsRow.innerHTML = `
+          <span class="meta-pill">🎯 ${r.primaryGoal || 'Career'}</span>
+          <span class="meta-pill">⏱️ ${r.estimatedDuration || '6 Months'}</span>
+          <span class="meta-pill">📅 ${r.dailyStudyTime || '2 hours/day'}</span>
+          <span class="meta-pill">📊 Level: ${r.startingLevel || 'Beginner'}</span>
+        `;
+
+        updateProgressUI(r);
+
+        // Render Phases
+        const container = document.getElementById('phasesContainer');
+        container.innerHTML = '';
+
+        (r.phases || []).forEach(phase => {
+          const phaseCard = document.createElement('div');
+          phaseCard.className = 'phase-card';
+          phaseCard.id = `card-${phase.id}`;
+
+          // Check if all topics in phase are complete
+          const isAllDone = (phase.topics || []).length > 0 && phase.topics.every(t => t.completed);
+          if (isAllDone) phaseCard.classList.add('is-completed');
+
+          const topicsHtml = (phase.topics || []).map(t => {
+            const isDone = Boolean(t.completed);
+            const resourcesHtml = (t.resources || []).map(res => `
+              <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="res-link">
+                ↗ ${res.title} (${res.type})
+              </a>
+            `).join('');
+
+            const tasksHtml = (t.tasks || []).map(task => `
+              <div class="topic-task-bullet">${task}</div>
+            `).join('');
+
+            return `
+              <div class="topic-item ${isDone ? 'is-done' : ''}" id="item-${t.id}">
+                <div class="topic-top-row">
+                  <div class="topic-left">
+                    <button type="button" class="topic-checkbox" data-phase="${phase.id}" data-topic="${t.id}" aria-label="Mark completed">
+                      ✓
+                    </button>
+                    <span class="topic-title" data-phase="${phase.id}" data-topic="${t.id}">${t.title}</span>
+                  </div>
+                  <div class="topic-badge-row">
+                    <span class="topic-time-badge">${t.estimatedTime || '3 days'}</span>
+                    <span class="topic-diff-badge">${t.difficulty || 'Beginner'}</span>
+                  </div>
+                </div>
+                ${t.description ? `<p style="font-size:13px; color:var(--text-muted); margin-left:32px;">${t.description}</p>` : ''}
+                ${tasksHtml ? `<div class="topic-tasks-list">${tasksHtml}</div>` : ''}
+                ${resourcesHtml ? `<div class="resources-row">${resourcesHtml}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          const projectHtml = phase.project ? `
+            <div class="phase-project-card">
+              <div class="project-card-header">
+                <span>🏆 Milestone Capstone</span>
+              </div>
+              <div class="project-card-title">${phase.project.title || 'Applied Project'}</div>
+              <div class="project-card-desc">${phase.project.description || ''}</div>
+            </div>
+          ` : '';
+
+          phaseCard.innerHTML = `
+            <div class="phase-header">
+              <div class="phase-header-left">
+                <div class="phase-num-circle">${isAllDone ? '✓' : phase.number || '•'}</div>
+                <div>
+                  <div class="phase-title-text">${phase.title}</div>
+                </div>
+              </div>
+              <span class="phase-duration-tag">${phase.duration || ''}</span>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">${phase.description || ''}</p>
+              <div class="topics-list">
+                ${topicsHtml}
+              </div>
+              ${projectHtml}
+            </div>
+          `;
+
+          container.appendChild(phaseCard);
+        });
+
+        // Attach Topic Checkbox Listeners
+        container.querySelectorAll('.topic-checkbox, .topic-title').forEach(el => {
+          el.addEventListener('click', async () => {
+            const phaseId = el.dataset.phase;
+            const topicId = el.dataset.topic;
+            const item = document.getElementById(`item-${topicId}`);
+            const willComplete = !item.classList.contains('is-done');
+
+            item.classList.toggle('is-done', willComplete);
+            const { roadmap, xpResult } = await sparkAIClient.toggleTopicCompletion(currentRoadmap, phaseId, topicId, willComplete);
+            currentRoadmap = roadmap;
+            updateProgressUI(roadmap);
+
+            if (willComplete) {
+              showToast('Topic completed! +75 XP awarded');
+            }
+          });
+        });
+      }
+
+      function updateProgressUI(r) {
+        let total = 0, done = 0;
+        (r.phases || []).forEach(p => {
+          (p.topics || []).forEach(t => {
+            total++;
+            if (t.completed) done++;
+          });
+        });
+
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById('progressFillBar').style.width = pct + '%';
+        document.getElementById('progressPctText').textContent = `${pct}% Completed (${done}/${total} topics)`;
+      }
+
+      // Jump to Next Step button
+      document.getElementById('jumpToNextBtn').addEventListener('click', () => {
+        const firstUnfinished = document.querySelector('.topic-item:not(.is-done)');
+        if (firstUnfinished) {
+          firstUnfinished.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstUnfinished.style.borderColor = '#818cf8';
+          setTimeout(() => firstUnfinished.style.borderColor = '', 2000);
+        } else {
+          showToast('All topics completed! Amazing work!');
+        }
+      });
+
+      // New Roadmap Reset
+      newRoadmapBtn.addEventListener('click', () => {
+        viewRoadmap.style.display = 'none';
+        viewLoading.style.display = 'none';
+        viewWizard.style.display = 'flex';
+        newRoadmapBtn.style.display = 'none';
+        topicInput.value = '';
+        topicInput.focus();
+      });
+
+      // Saved Roadmaps Drawer
+      async function updateSavedBadge() {
+        const list = await sparkAIClient.getSavedRoadmaps();
+        savedCount.textContent = list.length;
+      }
+      updateSavedBadge();
+
+      savedRoadmapsBtn.addEventListener('click', async () => {
+        const list = await sparkAIClient.getSavedRoadmaps();
+        savedDrawerList.innerHTML = '';
+
+        if (list.length === 0) {
+          savedDrawerList.innerHTML = `<div style="color:var(--text-dim); font-size:13px; text-align:center; padding:30px 0;">No saved roadmaps yet. Generate your first learning path!</div>`;
+        } else {
+          list.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'saved-card';
+            card.innerHTML = `
+              <div class="saved-card-title">${r.title || 'Untitled'}</div>
+              <div class="saved-card-meta">${r.phases ? r.phases.length : 0} Phases · ${r.primaryGoal || 'Learning Track'}</div>
+            `;
+            card.addEventListener('click', () => {
+              currentRoadmap = r;
+              renderRoadmap(r);
+              viewWizard.style.display = 'none';
+              viewRoadmap.style.display = 'flex';
+              newRoadmapBtn.style.display = 'inline-flex';
+              closeDrawer();
+              showToast('Switched to ' + r.title);
+            });
+            savedDrawerList.appendChild(card);
+          });
+        }
+
+        savedDrawer.classList.add('is-open');
+        drawerScrim.classList.add('is-open');
+      });
+
+      function closeDrawer() {
+        savedDrawer.classList.remove('is-open');
+        drawerScrim.classList.remove('is-open');
+      }
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerScrim.addEventListener('click', closeDrawer);
+
+      // Save Active Roadmap
+      const saveActiveBtn = document.getElementById('saveActiveBtn');
+      if (saveActiveBtn) {
+        saveActiveBtn.addEventListener('click', async () => {
+          if (currentRoadmap) {
+            await sparkAIClient.saveRoadmap(currentRoadmap);
+            updateSavedBadge();
+            showToast('Roadmap saved to your library!');
+          }
+        });
+      }
+
+      // Check for previously active roadmap on page load
+      sparkAIClient.getSavedRoadmaps().then(list => {
+        if (list && list.length > 0) {
+          const activeId = localStorage.getItem('techspark_sparkai_active_id');
+          const found = list.find(r => r.id === activeId) || list[0];
+          currentRoadmap = found;
+          renderRoadmap(found);
+          viewWizard.style.display = 'none';
+          viewRoadmap.style.display = 'flex';
+          newRoadmapBtn.style.display = 'inline-flex';
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
